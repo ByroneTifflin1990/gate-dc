@@ -10,6 +10,31 @@ const AUTH_KEY = "gatedc-demo-user";
 
 type Store = { [K in CollectionName]: CollectionMap[K][] } & { settings: SiteSettings };
 
+const store_ = {
+  get: (k: string) => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set: (k: string, v: string) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      /* storage blocked: the demo keeps working for this visit */
+    }
+  },
+  del: (k: string) => {
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      /* ignore */
+    }
+  },
+};
+let memoryUser: string | null = null;
+
 const now = Date.now();
 const day = 86_400_000;
 const iso = (offsetDays: number) => new Date(now + offsetDays * day).toISOString().slice(0, 10);
@@ -130,16 +155,18 @@ export function createDemoBackend(): Backend {
   let store = load();
   const listeners = new Set<(u: AuthUser | null) => void>();
   const currentUser = (): AuthUser | null => {
-    try {
-      const id = localStorage.getItem(AUTH_KEY);
-      const p = id ? store.users.find((u) => u.id === id) : null;
-      return p ? { uid: p.id, email: p.email, displayName: p.displayName } : null;
-    } catch {
-      return null;
-    }
+    const id = store_.get(AUTH_KEY) ?? memoryUser;
+    const p = id ? store.users.find((u) => u.id === id) : null;
+    return p ? { uid: p.id, email: p.email, displayName: p.displayName } : null;
   };
   const emit = () => listeners.forEach((l) => l(currentUser()));
   const commit = () => save(store);
+  const setUser = (id: string | null) => {
+    memoryUser = id;
+    if (id) store_.set(AUTH_KEY, id);
+    else store_.del(AUTH_KEY);
+    emit();
+  };
   const wait = () => new Promise((r) => setTimeout(r, 120));
 
   return {
@@ -196,15 +223,13 @@ export function createDemoBackend(): Backend {
     async signIn(email) {
       const p = store.users.find((u) => u.email === email);
       if (!p) throw new Error("No demo account with that email. Use one of the demo buttons below.");
-      localStorage.setItem(AUTH_KEY, p.id);
-      emit();
+      setUser(p.id);
     },
     async signUp(name, email, _pw, phone) {
       const id = `u-${Math.random().toString(36).slice(2, 8)}`;
       store.users.push({ id, displayName: name, email, phone, role: "pending", createdAt: Date.now() });
       commit();
-      localStorage.setItem(AUTH_KEY, id);
-      emit();
+      setUser(id);
     },
     async signInWithGoogle() {
       throw new Error("Google sign-in works once Firebase is connected.");
@@ -213,18 +238,16 @@ export function createDemoBackend(): Backend {
       await wait();
     },
     async signOut() {
-      localStorage.removeItem(AUTH_KEY);
-      emit();
+      setUser(null);
     },
     async demoSignIn(role) {
-      localStorage.setItem(AUTH_KEY, `demo-${role}`);
-      emit();
+      setUser(`demo-${role}`);
     },
   };
 }
 
 export function resetDemo() {
-  localStorage.removeItem(KEY);
-  localStorage.removeItem(AUTH_KEY);
+  store_.del(KEY);
+  store_.del(AUTH_KEY);
   location.reload();
 }

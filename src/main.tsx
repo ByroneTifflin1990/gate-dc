@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Guard } from "./components/Guard";
 import { Layout } from "./components/Layout";
 import { Empty } from "./components/ui";
@@ -30,13 +30,16 @@ import Visit from "./pages/Visit";
 import Watch from "./pages/Watch";
 
 const anyone = () => true;
+const preview = import.meta.env.VITE_ROUTER === "memory";
+const Router = ({ children }: { children: React.ReactNode }) =>
+  preview ? <MemoryRouter>{children}</MemoryRouter> : <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>{children}</BrowserRouter>;
 const isAdmin = (r?: Role) => r === "admin";
 const staff = (r?: Role) => canEditContent(r) || canEditSundaySchool(r);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AuthProvider>
-      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+      <Router>
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Home />} />
@@ -77,7 +80,7 @@ createRoot(document.getElementById("root")!).render(
             />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </Router>
     </AuthProvider>
   </StrictMode>,
 );

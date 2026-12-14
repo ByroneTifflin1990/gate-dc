@@ -35,6 +35,7 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
   const [flash, setFlash] = useState("");
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
 
   function open(id?: string, values?: Record<string, unknown>) {
@@ -66,10 +67,10 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
   }
 
   async function remove(id: string, label: string) {
-    if (!window.confirm(`Delete “${label}”? This can't be undone.`)) return;
+    setConfirmId(null);
     try {
       await api.remove(col, id);
-      setFlash(`${noun} deleted`);
+      setFlash(`Deleted “${label}”`);
       reload();
     } catch (err) {
       setFlash(friendlyError(err));
@@ -139,14 +140,26 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
                     <p className="font-semibold text-ink">{row.title}</p>
                     <div className="text-sm text-muted">{summary(row)}</div>
                   </div>
-                  <div className="flex gap-1">
-                    <button className="btn-quiet text-sm" onClick={() => open(row.id, { ...row })}>
-                      <Pencil className="h-4 w-4" aria-hidden /> Edit
-                    </button>
-                    <button className="btn-quiet text-sm text-red-700 hover:bg-red-50" onClick={() => remove(row.id, row.title ?? noun)}>
-                      <Trash2 className="h-4 w-4" aria-hidden /> Delete
-                    </button>
-                  </div>
+                  {confirmId === row.id ? (
+                    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Confirm delete">
+                      <span className="text-sm text-muted">Delete for good?</span>
+                      <button className="btn bg-red-700 py-1.5 text-sm text-white hover:bg-red-800" onClick={() => remove(row.id, row.title ?? noun)}>
+                        Delete
+                      </button>
+                      <button className="btn-quiet text-sm" onClick={() => setConfirmId(null)}>
+                        Keep it
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-1">
+                      <button className="btn-quiet text-sm" onClick={() => open(row.id, { ...row })}>
+                        <Pencil className="h-4 w-4" aria-hidden /> Edit
+                      </button>
+                      <button className="btn-quiet text-sm text-red-700 hover:bg-red-50" onClick={() => setConfirmId(row.id)}>
+                        <Trash2 className="h-4 w-4" aria-hidden /> Delete
+                      </button>
+                    </div>
+                  )}
                 </li>
               );
             })}
