@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { ArchMark, ErrorNote, friendlyError } from "../components/ui";
+import { GateMark } from "../components/Brand";
+import { ErrorNote, friendlyError } from "../components/ui";
 import { api, hasFirebase } from "../data";
 import { useAuth } from "../hooks/useAuth";
 import type { Role } from "../lib/types";
+import congregation from "../assets/photos/congregation.webp";
 import { ROLE_LABELS } from "../lib/types";
 
 export function SignIn() {
@@ -61,10 +63,10 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
   }
 
   return (
-    <div className="bg-ink">
+    <div className="bg-ink bg-cover bg-center" style={{ backgroundImage: `linear-gradient(rgba(12,26,36,.82), rgba(12,26,36,.82)), url(${congregation})` }}>
       <div className="wrap grid min-h-[calc(100vh-4rem)] place-items-center py-14">
         <div className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-8">
-          <ArchMark className="h-9 w-9 text-gold" />
+          <GateMark className="h-11 w-11 text-blue" />
           <h1 className="mt-4 text-3xl text-ink">{mode === "join" ? "Join the members' area" : "Member sign-in"}</h1>
           <p className="mt-2 text-muted">
             {mode === "join"
@@ -102,14 +104,14 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
               {mode === "join" && <p className="hint">At least 6 characters.</p>}
             </div>
             {error && <ErrorNote>{error}</ErrorNote>}
-            {notice && <p className="rounded-lg bg-sea-soft px-4 py-3 text-[15px] text-sea">{notice}</p>}
-            <button className="btn-ink w-full py-3" disabled={busy}>
+            {notice && <p className="rounded-lg bg-sea-glass px-4 py-3 text-[15px] text-sea">{notice}</p>}
+            <button className="btn-blue w-full py-3" disabled={busy}>
               {busy ? "One moment…" : mode === "join" ? "Create account" : "Sign in"}
             </button>
           </form>
 
           {hasFirebase && (
-            <button className="btn mt-3 w-full border border-line py-3 text-ink hover:bg-mist" onClick={() => run(() => api.signInWithGoogle())} disabled={busy}>
+            <button className="btn mt-3 w-full border border-line py-3 text-ink hover:bg-paper" onClick={() => run(() => api.signInWithGoogle())} disabled={busy}>
               Continue with Google
             </button>
           )}
@@ -130,7 +132,7 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
               <p className="text-sm font-semibold text-ink">Demo mode: try the platform as</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {(["admin", "team", "teacher", "member", "pending"] as Role[]).map((r) => (
-                  <button key={r} className="rounded-full border border-line px-3 py-1.5 text-sm hover:border-sea hover:text-sea" onClick={() => run(() => api.demoSignIn!(r))}>
+                  <button key={r} className="rounded-full border border-line px-3 py-1.5 text-sm hover:border-blue hover:text-blue" onClick={() => run(() => api.demoSignIn!(r))}>
                     {ROLE_LABELS[r]}
                   </button>
                 ))}

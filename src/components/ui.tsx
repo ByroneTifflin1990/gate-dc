@@ -1,23 +1,33 @@
 import clsx from "clsx";
 import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { GateMark, RingArc } from "./Brand";
 
-export function ArchMark({ className }: { className?: string }) {
+export function PageHeader({
+  title,
+  intro,
+  image,
+  imageAlt = "",
+  children,
+}: {
+  title: string;
+  intro?: ReactNode;
+  image?: string;
+  imageAlt?: string;
+  children?: ReactNode;
+}) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className={className} fill="none" stroke="currentColor">
-      <path d="M7 29V15a9 9 0 0 1 18 0v14" strokeWidth="2.6" />
-      <path d="M16 29V9.5" strokeWidth="1.6" />
-    </svg>
-  );
-}
-
-export function PageHeader({ title, intro, children }: { title: string; intro?: ReactNode; children?: ReactNode }) {
-  return (
-    <header className="bg-ink text-white">
-      <div className="wrap pb-12 pt-14 sm:pb-16 sm:pt-20">
-        <h1 className="max-w-3xl text-4xl sm:text-5xl">{title}</h1>
-        {intro && <p className="mt-4 max-w-prose text-lg text-white/75">{intro}</p>}
-        {children}
+    <header className="relative overflow-hidden border-b border-line">
+      <RingArc className="pointer-events-none absolute -right-24 -top-28 h-[26rem] w-[26rem] text-blue/25 sm:-right-10" />
+      <div className={clsx("wrap relative grid items-end gap-10 pb-12 pt-14 sm:pb-14 sm:pt-20", image && "lg:grid-cols-[1.3fr_1fr]")}>
+        <div>
+          <h1 className="max-w-3xl text-[2.75rem] text-ink sm:text-6xl">{title}</h1>
+          {intro && <p className="mt-5 max-w-prose text-lg text-muted">{intro}</p>}
+          {children}
+        </div>
+        {image && (
+          <img src={image} alt={imageAlt} className="aspect-[4/3] w-full rounded-[2rem] object-cover lg:aspect-[5/4]" />
+        )}
       </div>
     </header>
   );
@@ -35,8 +45,8 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="rounded-2xl border border-dashed border-line bg-white/60 px-6 py-10 text-center">
-      <ArchMark className="mx-auto mb-3 h-8 w-8 text-gold" />
-      <p className="font-display text-xl text-ink">{title}</p>
+      <GateMark letter={false} className="mx-auto mb-3 h-10 w-10 text-blue" />
+      <p className="font-display text-xl font-semibold text-ink">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-md text-muted">{children}</div>}
     </div>
   );
@@ -46,14 +56,14 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   return <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[15px] text-red-800">{children}</p>;
 }
 
-export function Badge({ children, tone = "ink" }: { children: ReactNode; tone?: "ink" | "gold" | "sea" | "muted" }) {
+export function Badge({ children, tone = "ink" }: { children: ReactNode; tone?: "ink" | "blue" | "sea" | "muted" }) {
   return (
     <span
       className={clsx(
         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold",
         tone === "ink" && "bg-ink/10 text-ink",
-        tone === "gold" && "bg-gold-soft text-ink",
-        tone === "sea" && "bg-sea-soft text-sea",
+        tone === "blue" && "bg-blue-soft text-blue-deep",
+        tone === "sea" && "bg-sea-glass text-sea",
         tone === "muted" && "bg-line/60 text-muted",
       )}
     >

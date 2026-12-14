@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import congregation from "../assets/photos/congregation.webp";
 import { VideoPlayer, VideoTile } from "../components/Video";
 import { Empty, PageHeader, Spinner, formatDate } from "../components/ui";
 import { useCollection, useSettings } from "../hooks/useData";
@@ -38,6 +39,8 @@ export default function Watch() {
       <PageHeader
         title="Watch a service"
         intro={`Missed a Sunday, or joining from further away? Watch Gate DC services here. We meet live on Sundays at ${church.service.time}.`}
+        image={congregation}
+        imageAlt="The congregation listening during a Sunday service"
       />
       <div className="wrap py-12 sm:py-16">
         {settings.liveNow && settings.youtubeChannelId && (

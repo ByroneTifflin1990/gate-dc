@@ -1,6 +1,7 @@
 import { CheckCircle2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import fellowship from "../assets/photos/fellowship.webp";
 import { ErrorNote, PageHeader, friendlyError } from "../components/ui";
 import { api } from "../data";
 import { useAuth } from "../hooks/useAuth";
@@ -54,6 +55,8 @@ export default function Prayer() {
       <PageHeader
         title="Ask for prayer"
         intro="Whatever you're carrying, you don't have to carry it alone. Your request goes to the pastors, and only goes further if you say so."
+        image={fellowship}
+        imageAlt="The church family praying together"
       />
       <div className="wrap grid gap-12 py-12 lg:grid-cols-[1.4fr_1fr]">
         {sent ? (
@@ -67,7 +70,7 @@ export default function Prayer() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {user && (
-                <Link to="/members/prayers" className="btn-ink">
+                <Link to="/members/prayers" className="btn-blue">
                   See my requests
                 </Link>
               )}
@@ -106,8 +109,8 @@ export default function Prayer() {
                     ["prayer-team", "Pastors and the prayer team", "A small, trusted team joins in prayer."],
                   ] as const
                 ).map(([v, label, hint]) => (
-                  <label key={v} className={`cursor-pointer rounded-xl border p-4 ${sharing === v ? "border-sea bg-sea-soft/50" : "border-line"}`}>
-                    <input type="radio" name="sharing" value={v} checked={sharing === v} onChange={() => setSharing(v)} className="mr-2 accent-[#1F6F6B]" />
+                  <label key={v} className={`cursor-pointer rounded-xl border p-4 ${sharing === v ? "border-blue bg-blue-soft/60" : "border-line"}`}>
+                    <input type="radio" name="sharing" value={v} checked={sharing === v} onChange={() => setSharing(v)} className="mr-2 accent-[#2B3BD8]" />
                     <span className="font-semibold">{label}</span>
                     <span className="mt-1 block text-sm text-muted">{hint}</span>
                   </label>
@@ -116,7 +119,7 @@ export default function Prayer() {
             </fieldset>
             <div>
               <label className="flex items-center gap-2.5 font-semibold">
-                <input type="checkbox" checked={wantsContact} onChange={(e) => setWantsContact(e.target.checked)} className="h-4 w-4 accent-[#1F6F6B]" />
+                <input type="checkbox" checked={wantsContact} onChange={(e) => setWantsContact(e.target.checked)} className="h-4 w-4 accent-[#2B3BD8]" />
                 I'd like someone to contact me
               </label>
               {wantsContact && (
@@ -129,7 +132,7 @@ export default function Prayer() {
               )}
             </div>
             {error && <ErrorNote>{error}</ErrorNote>}
-            <button className="btn-ink px-6 py-3" disabled={busy}>
+            <button className="btn-blue px-6 py-3" disabled={busy}>
               {busy ? "Sending…" : "Send prayer request"}
             </button>
           </form>

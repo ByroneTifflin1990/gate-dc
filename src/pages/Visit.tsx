@@ -54,7 +54,7 @@ export default function Visit() {
           </p>
           <ul className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {church.houseChurches.areas.map((a) => (
-              <li key={a} className="border-t-2 border-gold pt-3 font-display text-2xl text-ink">
+              <li key={a} className="border-t-2 border-blue pt-3 font-display text-2xl text-ink">
                 {a}
               </li>
             ))}
@@ -68,7 +68,7 @@ export default function Visit() {
 function Fact({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-4">
-      <span className="mt-1 h-6 w-6 shrink-0 text-sea [&>svg]:h-6 [&>svg]:w-6" aria-hidden>
+      <span className="mt-1 h-6 w-6 shrink-0 text-blue [&>svg]:h-6 [&>svg]:w-6" aria-hidden>
         {icon}
       </span>
       <div>

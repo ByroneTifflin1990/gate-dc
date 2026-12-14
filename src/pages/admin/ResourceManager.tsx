@@ -86,7 +86,7 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
           <p className="mt-1 max-w-prose text-muted">{intro}</p>
         </div>
         {!editing && (
-          <button className="btn-ink" onClick={() => open()}>
+          <button className="btn-blue" onClick={() => open()}>
             <Plus className="h-4 w-4" aria-hidden /> New {noun.toLowerCase()}
           </button>
         )}
@@ -112,7 +112,7 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
             </div>
             {formError && <ErrorNote>{formError}</ErrorNote>}
             <div className="flex flex-wrap gap-3">
-              <button className="btn-ink" disabled={busy}>
+              <button className="btn-blue" disabled={busy}>
                 {busy ? "Saving…" : editing.id ? "Save changes" : `Publish ${noun.toLowerCase()}`}
               </button>
               <button type="button" className="btn-quiet" onClick={() => setEditing(null)}>
@@ -165,7 +165,7 @@ function FieldInput({ field: f, values, set }: { field: Field; values: Record<st
     <div className={wide ? "md:col-span-2" : ""}>
       {f.type === "checkbox" ? (
         <label className="flex items-center gap-2.5 font-semibold">
-          <input type="checkbox" checked={!!v} onChange={(e) => set(f.name, e.target.checked)} className="h-4 w-4 accent-[#1F6F6B]" />
+          <input type="checkbox" checked={!!v} onChange={(e) => set(f.name, e.target.checked)} className="h-4 w-4 accent-[#2B3BD8]" />
           {f.label}
         </label>
       ) : (
@@ -232,7 +232,7 @@ function UploadButton({ folder, onDone, label = "Upload" }: { folder: "public" |
           }
         }}
       />
-      <button type="button" className="btn shrink-0 border border-line text-ink hover:bg-mist" onClick={() => input.current?.click()} disabled={pct !== null}>
+      <button type="button" className="btn shrink-0 border border-line text-ink hover:bg-paper" onClick={() => input.current?.click()} disabled={pct !== null}>
         <Upload className="h-4 w-4" aria-hidden /> {pct !== null ? `${pct}%` : label}
       </button>
       {err && <span className="text-sm text-red-700">{err}</span>}
@@ -265,7 +265,7 @@ function AttachmentsInput({ value, onChange, folder }: { value: Attachment[]; on
         <input className="field min-w-[12rem] flex-[2]" placeholder="Or paste a link (Google Drive, Dropbox)" value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Link address" />
         <button
           type="button"
-          className="btn border border-line text-ink hover:bg-mist"
+          className="btn border border-line text-ink hover:bg-paper"
           onClick={() => {
             if (!url.trim()) return;
             onChange([...value, { name: name.trim() || "Download", url: url.trim() }]);

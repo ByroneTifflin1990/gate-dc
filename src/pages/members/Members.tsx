@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { BookOpen, Download, HandHeart, School } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import sundaySchoolPhoto from "../../assets/photos/sunday-school.webp";
 import { TeachingRow } from "../../components/TeachingRow";
 import { Badge, Empty, ErrorNote, PageHeader, Spinner, formatDate } from "../../components/ui";
 import { useAuth } from "../../hooks/useAuth";
@@ -39,7 +40,7 @@ export function MembersHub() {
                 <h2 className="section-title">Notices for parents</h2>
                 <div className="mt-6 grid gap-6 md:grid-cols-2">
                   {notices.rows.slice(0, 4).map((n) => (
-                    <article key={n.id} className="border-l-2 border-gold pl-5">
+                    <article key={n.id} className="border-l-2 border-blue pl-5">
                       <p className="text-sm text-muted">{formatDate(n.date)}, {CLASS_GROUPS[n.classGroup]}</p>
                       <h3 className="mt-1 text-xl text-ink">{n.title}</h3>
                       {n.body && <p className="mt-1 text-muted">{n.body}</p>}
@@ -57,11 +58,11 @@ export function MembersHub() {
 
 function Tile({ to, icon, title, text }: { to: string; icon: React.ReactNode; title: string; text: string }) {
   return (
-    <Link to={to} className="group panel block p-6 transition-colors hover:border-sea">
-      <span className="grid h-12 w-12 place-items-center rounded-arch bg-sea-soft text-sea [&>svg]:h-6 [&>svg]:w-6" aria-hidden>
+    <Link to={to} className="group panel block p-6 transition-colors hover:border-blue">
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-blue-soft text-blue [&>svg]:h-6 [&>svg]:w-6" aria-hidden>
         {icon}
       </span>
-      <h2 className="mt-4 text-2xl text-ink group-hover:text-sea">{title}</h2>
+      <h2 className="mt-4 text-2xl text-ink group-hover:text-blue">{title}</h2>
       <p className="mt-1 text-muted">{text}</p>
     </Link>
   );
@@ -74,7 +75,12 @@ export function SundaySchool() {
 
   return (
     <>
-      <PageHeader title="Sunday School" intro="What your children are learning, what to bring, and how to keep the conversation going at home." />
+      <PageHeader
+        title="Sunday School"
+        intro="What your children are learning, what to bring, and how to keep the conversation going at home."
+        image={sundaySchoolPhoto}
+        imageAlt="Sunday School children singing with actions"
+      />
       <div className="wrap py-12">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by class">
           {(["", ...Object.keys(CLASS_GROUPS).filter((k) => k !== "all")] as (ClassGroup | "")[]).map((g) => (
@@ -101,7 +107,7 @@ export function SundaySchool() {
             filtered.map((item) => (
               <article key={item.id} className="panel p-6">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={item.kind === "notice" ? "gold" : item.kind === "lesson" ? "sea" : "muted"}>
+                  <Badge tone={item.kind === "notice" ? "blue" : item.kind === "lesson" ? "sea" : "muted"}>
                     {item.kind === "lesson" ? "Lesson" : item.kind === "notice" ? "Notice" : "Resource"}
                   </Badge>
                   <span className="text-sm text-muted">
@@ -119,7 +125,7 @@ export function SundaySchool() {
                   <ul className="mt-4 flex flex-wrap gap-2">
                     {item.attachments.map((a) => (
                       <li key={a.url}>
-                        <a href={a.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[15px] font-semibold text-ink hover:border-sea hover:text-sea">
+                        <a href={a.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[15px] font-semibold text-ink hover:border-blue hover:text-blue">
                           <Download className="h-4 w-4" aria-hidden /> {a.name}
                         </a>
                       </li>
@@ -159,9 +165,9 @@ export function Study() {
   );
 }
 
-const STATUS: Record<PrayerStatus, [string, "gold" | "sea" | "muted"]> = {
+const STATUS: Record<PrayerStatus, [string, "blue" | "sea" | "muted"]> = {
   new: ["Received", "muted"],
-  praying: ["Being prayed for", "gold"],
+  praying: ["Being prayed for", "blue"],
   answered: ["Answered", "sea"],
 };
 
@@ -172,7 +178,7 @@ export function MyPrayers() {
     <>
       <PageHeader title="My prayer requests" intro="Requests you've sent while signed in." />
       <div className="wrap py-12">
-        <Link to="/prayer" className="btn-ink">Send a new request</Link>
+        <Link to="/prayer" className="btn-blue">Send a new request</Link>
         <div className="mt-8 space-y-4">
           {error && <ErrorNote>{error}</ErrorNote>}
           {loading ? (

@@ -82,7 +82,7 @@ export function AdminHome() {
       <p className="mt-1 text-muted">Here's what needs attention.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(([label, n, to]) => (
-          <Link key={label} to={to} className="panel p-5 hover:border-sea">
+          <Link key={label} to={to} className="panel p-5 hover:border-blue">
             <p className="font-display text-4xl text-ink">{n}</p>
             <p className="mt-1 text-muted">{label}</p>
           </Link>
@@ -90,7 +90,7 @@ export function AdminHome() {
       </div>
       <h2 className="mt-12 text-2xl text-ink">Quick actions</h2>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link to="/admin/services" className="btn-ink">Add Sunday's service</Link>
+        <Link to="/admin/services" className="btn-blue">Add Sunday's service</Link>
         <Link to="/admin/teachings" className="btn border border-line text-ink hover:bg-white">Upload a teaching</Link>
         <Link to="/admin/sunday-school" className="btn border border-line text-ink hover:bg-white">Post a Sunday School lesson</Link>
       </div>
@@ -146,7 +146,7 @@ export function AdminPrayers() {
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge tone={p.sharing === "pastors" ? "ink" : "muted"}>{p.sharing === "pastors" ? "Pastors only" : "Prayer team"}</Badge>
-                  {p.wantsContact && <Badge tone="gold">Wants contact</Badge>}
+                  {p.wantsContact && <Badge tone="blue">Wants contact</Badge>}
                 </div>
               </div>
               <p className="mt-3 whitespace-pre-line">{p.request}</p>
@@ -165,7 +165,7 @@ export function AdminPrayers() {
                     key={s}
                     onClick={() => setStatus(p.id, s)}
                     disabled={p.status === s}
-                    className={clsx("rounded-full border px-3.5 py-1.5 text-sm font-semibold", p.status === s ? "border-sea bg-sea text-white" : "border-line text-ink hover:border-sea")}
+                    className={clsx("rounded-full border px-3.5 py-1.5 text-sm font-semibold", p.status === s ? "border-blue bg-blue text-white" : "border-line text-ink hover:border-blue")}
                   >
                     {p.status === s ? STATUS_LABEL[s] : `Mark ${STATUS_LABEL[s].toLowerCase()}`}
                   </button>
@@ -297,13 +297,13 @@ export function AdminPeople() {
               <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>
                   <p className="font-semibold text-ink">
-                    {u.displayName || "No name"} {u.role === "pending" && <Badge tone="gold">Waiting</Badge>}
+                    {u.displayName || "No name"} {u.role === "pending" && <Badge tone="blue">Waiting</Badge>}
                   </p>
                   <p className="text-sm text-muted">{[u.email, u.phone].filter(Boolean).join(", ")}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {u.role === "pending" && (
-                    <button className="btn-ink py-2 text-sm" onClick={() => setRole(u.id, "member")}>Approve</button>
+                    <button className="btn-blue py-2 text-sm" onClick={() => setRole(u.id, "member")}>Approve</button>
                   )}
                   <label>
                     <span className="sr-only">Access for {u.displayName}</span>
@@ -362,7 +362,7 @@ export function AdminSettings() {
         <h2 className="text-2xl text-ink">YouTube and live streaming</h2>
         {text("youtubeChannelId", "YouTube channel ID", "Starts with UC. Find it in YouTube Studio › Settings › Channel › Advanced settings.")}
         <label className="flex items-center gap-2.5 font-semibold">
-          <input type="checkbox" checked={s.liveNow} onChange={(e) => set("liveNow", e.target.checked)} className="h-4 w-4 accent-[#1F6F6B]" />
+          <input type="checkbox" checked={s.liveNow} onChange={(e) => set("liveNow", e.target.checked)} className="h-4 w-4 accent-[#2B3BD8]" />
           We're live now: show the live stream on the home page
         </label>
       </section>
@@ -383,7 +383,7 @@ export function AdminSettings() {
       </section>
 
       <div className="flex items-center gap-4">
-        <button className="btn-ink" disabled={!draft}>Save settings</button>
+        <button className="btn-blue" disabled={!draft}>Save settings</button>
         {msg && <span className="text-[15px] text-sea" role="status">{msg}</span>}
       </div>
     </form>

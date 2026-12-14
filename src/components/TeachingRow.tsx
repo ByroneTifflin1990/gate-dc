@@ -24,11 +24,11 @@ export function TeachingRow({ t, locked }: { t: Teaching; locked: boolean }) {
       <span className="col-span-2 text-sm text-muted sm:col-span-1 sm:text-[15px]">
         {formatDate(t.date, { day: "numeric", month: "short", year: "numeric" })}
       </span>
-      <span className="mt-0.5 text-sea sm:mt-0">
+      <span className="mt-0.5 text-blue sm:mt-0">
         <KindIcon kind={t.kind} />
       </span>
       <span>
-        <span className="block font-display text-xl leading-snug text-ink group-hover:text-sea">{t.title}</span>
+        <span className="block font-display text-xl leading-snug text-ink group-hover:text-blue">{t.title}</span>
         <span className="text-[15px] text-muted">
           {t.speaker}
           {t.series ? `, ${t.series}` : ""}

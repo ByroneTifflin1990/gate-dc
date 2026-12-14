@@ -43,12 +43,12 @@ export default function Give() {
             <div>
               <h2 className="text-2xl text-ink">Giving from outside South Africa</h2>
               <p className="mt-2 text-muted">You can give to the ministry through PayPal.</p>
-              <a href={s.paypalUrl} target="_blank" rel="noreferrer" className="btn-ink mt-4">
+              <a href={s.paypalUrl} target="_blank" rel="noreferrer" className="btn-blue mt-4">
                 Give with PayPal
               </a>
             </div>
           )}
-          <div className="border-l-2 border-gold pl-5">
+          <div className="border-l-2 border-blue pl-5">
             <p className="font-display text-xl text-ink">
               “Let him that is taught in the word communicate unto him that teacheth in all good things.”
             </p>

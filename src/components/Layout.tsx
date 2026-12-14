@@ -8,7 +8,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useSettings } from "../hooks/useData";
 import { church } from "../lib/church";
 import { canEditContent, canEditSundaySchool } from "../lib/types";
-import { ArchMark } from "./ui";
+import { GateMark, Lockup } from "./Brand";
 
 const NAV = [
   { to: "/watch", label: "Watch" },
@@ -34,11 +34,11 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-gold">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-blue">
         Skip to content
       </a>
       {!hasFirebase && (
-        <div className="bg-gold-soft text-[14px] text-ink">
+        <div className="bg-sea-glass text-[14px] text-ink">
           <div className="wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5">
             <span>Demo mode: changes are saved in this browser only until Firebase is connected.</span>
             <button onClick={resetDemo} className="font-semibold underline underline-offset-2">
@@ -48,18 +48,15 @@ export function Layout() {
         </div>
       )}
       {settings.noticeBanner && (
-        <div className="bg-sea text-[15px] text-white">
+        <div className="bg-blue text-[15px] text-white">
           <div className="wrap py-2">{settings.noticeBanner}</div>
         </div>
       )}
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 text-white backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/90 text-ink backdrop-blur">
         <div className="wrap flex h-16 items-center justify-between gap-6">
-          <Link to="/" className="flex items-center gap-2.5" aria-label={`${church.name}, home`}>
-            <ArchMark className="h-7 w-7 text-gold" />
-            <span className="font-display text-xl leading-none">
-              Gate <span className="text-gold">DC</span>
-            </span>
+          <Link to="/" aria-label={`${church.name}, home`}>
+            <Lockup />
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -70,7 +67,7 @@ export function Layout() {
                 className={({ isActive }) =>
                   clsx(
                     "rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors",
-                    isActive ? "bg-white/10 text-gold" : "text-white/80 hover:text-white",
+                    isActive ? "bg-blue-soft text-blue" : "text-ink/75 hover:text-ink",
                   )
                 }
               >
@@ -81,23 +78,23 @@ export function Layout() {
 
           <div className="hidden items-center gap-2 lg:flex">
             {staff && (
-              <Link to="/admin" className="btn-quiet text-white/80 hover:bg-white/10 hover:text-white">
+              <Link to="/admin" className="btn-quiet">
                 Admin
               </Link>
             )}
             {profile ? (
-              <Link to="/members" className="btn-gold py-2">
+              <Link to="/members" className="btn-blue py-2">
                 Members
               </Link>
             ) : (
-              <Link to="/account/sign-in" className="btn-line py-2 text-white/90">
+              <Link to="/account/sign-in" className="btn-line py-2 text-ink">
                 Member sign-in
               </Link>
             )}
           </div>
 
           <button
-            className="rounded-full p-2 hover:bg-white/10 lg:hidden"
+            className="rounded-full p-2 hover:bg-ink/5 lg:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -108,26 +105,26 @@ export function Layout() {
         </div>
 
         {open && (
-          <nav id="mobile-nav" className="border-t border-white/10 lg:hidden" aria-label="Main">
+          <nav id="mobile-nav" className="border-t border-line lg:hidden" aria-label="Main">
             <div className="wrap flex flex-col py-3">
               {NAV.map((n) => (
                 <NavLink
                   key={n.to}
                   to={n.to}
                   className={({ isActive }) =>
-                    clsx("py-3 font-display text-2xl", isActive ? "text-gold" : "text-white")
+                    clsx("py-2.5 font-display text-3xl font-semibold tracking-tight", isActive ? "text-blue" : "text-ink")
                   }
                 >
                   {n.label}
                 </NavLink>
               ))}
-              <div className="mt-3 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-4">
                 {profile ? (
-                  <Link to="/members" className="btn-gold">
+                  <Link to="/members" className="btn-blue">
                     Members
                   </Link>
                 ) : (
-                  <Link to="/account/sign-in" className="btn-gold">
+                  <Link to="/account/sign-in" className="btn-blue">
                     Member sign-in
                   </Link>
                 )}
@@ -157,14 +154,14 @@ function Footer() {
     <footer className="bg-ink text-white/75">
       <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
-          <div className="flex items-center gap-2.5 text-white">
-            <ArchMark className="h-8 w-8 text-gold" />
-            <span className="font-display text-2xl">{church.name}</span>
+          <div className="flex items-center gap-3 text-white">
+            <GateMark className="h-12 w-12 text-blue-light" />
+            <span className="font-display text-2xl font-semibold tracking-tight">{church.name}</span>
           </div>
           <p className="mt-4 max-w-sm">
             Sundays at {church.service.time}, {church.service.venue}, {church.service.place}.
           </p>
-          <p className="mt-4 max-w-sm font-display text-lg text-gold-soft">
+          <p className="scripture mt-5 max-w-sm text-xl text-sea-glass">
             “{church.scripture.text}”
             <span className="mt-1 block font-sans text-sm text-white/55">{church.scripture.ref}</span>
           </p>

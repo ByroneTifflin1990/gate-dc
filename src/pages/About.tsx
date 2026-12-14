@@ -1,7 +1,10 @@
+import pastors from "../assets/photos/pastors-21.webp";
+import randolph from "../assets/photos/randolph.webp";
 import { PageHeader } from "../components/ui";
 import { church } from "../lib/church";
 
 export default function About() {
+  const [pastor, rene] = church.leaders;
   return (
     <>
       <PageHeader
@@ -9,9 +12,13 @@ export default function About() {
         intro={`${church.name} is a family-centred church with an apostolic-prophetic emphasis, planted in Durban in ${church.founded}.`}
       />
 
-      <section className="wrap grid gap-10 py-14 lg:grid-cols-[1fr_1.4fr]">
-        <h2 className="section-title">Our story</h2>
-        <div className="max-w-prose space-y-4 text-lg">
+      <section className="wrap grid gap-12 py-16 lg:grid-cols-[1fr_1fr] lg:items-center">
+        <figure>
+          <img src={pastors} alt="Randolph and Rene Barnwell blowing out the candles on the church's 21st anniversary cake" className="aspect-[4/3] w-full rounded-[2rem] object-cover" />
+          <figcaption className="mt-3 text-[15px] text-muted">Randolph and Rene celebrating 21 years of the church.</figcaption>
+        </figure>
+        <div className="max-w-prose space-y-5 text-lg">
+          <h2 className="section-title">Our story</h2>
           <p>
             Randolph and Rene Barnwell planted the church in {church.founded} as {church.formerName}. In {church.renamed} it
             was renamed {church.name}, joining the wider Gate Ministries family.
@@ -30,16 +37,15 @@ export default function About() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-white">
-        <div className="wrap grid gap-10 py-14 lg:grid-cols-[1fr_1.4fr]">
+      <section className="bg-blue text-white">
+        <div className="wrap grid gap-10 py-16 lg:grid-cols-[1fr_1.4fr]">
           <div>
-            <h2 className="section-title">Our mandate</h2>
-            <p className="mt-3 max-w-sm text-muted">What we believe God has called this house to.</p>
+            <h2 className="text-4xl sm:text-5xl">Our mandate</h2>
+            <p className="mt-3 max-w-sm text-white/80">What we believe God has called this house to.</p>
           </div>
-          <ul className="space-y-4">
+          <ul>
             {church.mandate.map((m) => (
-              <li key={m} className="flex gap-4 border-b border-line pb-4 font-display text-xl text-ink last:border-0 sm:text-2xl">
-                <span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-gold" aria-hidden />
+              <li key={m} className="border-t border-white/30 py-4 text-xl font-semibold tracking-tight sm:text-2xl">
                 {m}
               </li>
             ))}
@@ -47,31 +53,33 @@ export default function About() {
         </div>
       </section>
 
-      <section className="wrap py-14">
+      <section className="wrap py-16">
         <h2 className="section-title">What we stand on</h2>
         <dl className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {church.values.map((v) => (
-            <div key={v.name} className="border-t-2 border-gold pt-4">
-              <dt className="font-display text-2xl text-ink">{v.name}</dt>
+            <div key={v.name} className="border-t-2 border-ink pt-4">
+              <dt className="text-2xl font-semibold tracking-tight text-ink">{v.name}</dt>
               <dd className="mt-2 text-muted">{v.text}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="bg-ink text-white">
-        <div className="wrap py-14 sm:py-16">
-          <h2 className="text-3xl sm:text-4xl">Leadership</h2>
-          <div className="mt-10 grid gap-12 md:grid-cols-2">
-            {church.leaders.map((l) => (
-              <article key={l.name}>
-                {/* Portrait goes here once photos are supplied */}
-                <div className="mb-6 aspect-[4/5] max-w-[260px] rounded-arch border border-gold/40 bg-ink-2" aria-hidden />
-                <h3 className="text-3xl">{l.name}</h3>
-                <p className="text-gold-soft">{l.role}</p>
-                <p className="mt-3 max-w-prose text-white/75">{l.bio}</p>
-              </article>
-            ))}
+      <section className="border-t border-line bg-white">
+        <div className="wrap grid gap-12 py-16 lg:grid-cols-[auto_1fr] lg:items-start">
+          <img src={randolph} alt="Pastor Randolph Barnwell" className="aspect-square w-56 rounded-full object-cover object-top sm:w-64" />
+          <div>
+            <h2 className="section-title">Leadership</h2>
+            <article className="mt-6">
+              <h3 className="text-2xl text-ink">{pastor.name}</h3>
+              <p className="text-blue">{pastor.role}</p>
+              <p className="mt-3 max-w-prose text-muted">{pastor.bio}</p>
+            </article>
+            <article className="mt-8">
+              <h3 className="text-2xl text-ink">{rene.name}</h3>
+              <p className="text-blue">{rene.role}</p>
+              <p className="mt-3 max-w-prose text-muted">{rene.bio}</p>
+            </article>
           </div>
         </div>
       </section>

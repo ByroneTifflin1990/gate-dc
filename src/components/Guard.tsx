@@ -21,7 +21,7 @@ export function Guard({ allow, children }: { allow: (role?: Role) => boolean; ch
             ? "A pastor will confirm your membership soon. Once approved you'll see Sunday School, study material and your prayer requests here."
             : "Ask a pastor to give your account the right access if you need it."}
         </p>
-        <Link to="/" className="btn-ink mt-6">
+        <Link to="/" className="btn-blue mt-6">
           Back to home
         </Link>
       </div>

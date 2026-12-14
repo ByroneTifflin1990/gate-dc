@@ -1,6 +1,10 @@
-import { BookOpen, HandHeart, MapPin, School } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Gate } from "../components/Gate";
+import congregation from "../assets/photos/congregation.webp";
+import fellowship from "../assets/photos/fellowship.webp";
+import preaching from "../assets/photos/pastor-preaching.webp";
+import sundaySchool from "../assets/photos/sunday-school.webp";
+import { Aperture } from "../components/Brand";
 import { TeachingRow } from "../components/TeachingRow";
 import { VideoPlayer } from "../components/Video";
 import { formatDate } from "../components/ui";
@@ -25,57 +29,52 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-ink text-white">
-        <div className="wrap grid items-center gap-14 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-20">
+      <section className="relative overflow-hidden">
+        <div className="wrap grid items-center gap-12 pb-14 pt-10 sm:pt-14 lg:grid-cols-[1.15fr_1fr] lg:pb-20 lg:pt-16">
           <div>
-            <p className="text-[17px] text-gold-soft">{church.name}</p>
-            <h1 className="mt-4 text-[44px] leading-[1.04] sm:text-6xl lg:text-[76px]">A household of faith in Durban.</h1>
-            <p className="mt-6 max-w-[34rem] text-lg text-white/75">
-              Family-centred and rooted in the teaching of God's Word. We gather on Sundays at{" "}
-              {church.service.time} on the Howard College campus, and in homes across the city every second Wednesday.
+            <h1 className="text-[3.1rem] leading-[0.98] text-ink sm:text-7xl lg:text-[5.6rem]">A household of faith in Durban.</h1>
+            <p className="mt-7 max-w-[34rem] text-lg text-muted sm:text-xl">
+              Family-centred and rooted in the teaching of God's Word. We gather on Sundays at {church.service.time} on the
+              Howard College campus, and in homes across the city every second Wednesday.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/visit" className="btn-gold px-6 py-3 text-base">
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link to="/visit" className="btn-blue px-6 py-3 text-base">
                 Plan your Sunday
               </Link>
-              <Link to="/watch" className="btn-line px-6 py-3 text-base text-white">
+              <Link to="/watch" className="btn-line px-6 py-3 text-base text-ink">
                 Watch a service
               </Link>
             </div>
           </div>
-          <Gate />
+          <Aperture alt="Pastor Randolph Barnwell preaching at Gate Durban Central" />
         </div>
 
         {/* This Sunday */}
-        <div className="border-t border-white/10 bg-ink-2/60">
-          <div className="wrap grid gap-y-4 py-6 text-[15px] sm:grid-cols-3 sm:divide-x sm:divide-gold/30">
-            <div className="sm:pr-6">
-              <p className="text-white/55">Sunday service</p>
-              <p className="font-display text-xl">Sundays, {church.service.time}</p>
+        <div className="wrap">
+          <div className="grid gap-y-5 border-t border-ink/80 py-6 sm:grid-cols-[1fr_1.4fr_auto] sm:gap-x-10">
+            <div>
+              <p className="text-sm text-muted">Sunday service</p>
+              <p className="text-xl font-semibold tracking-tight">Every Sunday, {church.service.time}</p>
             </div>
-            <div className="sm:px-6">
-              <p className="text-white/55">Where</p>
-              <p className="font-display text-xl">
-                {church.service.venue}, UKZN Howard College
-              </p>
+            <div>
+              <p className="text-sm text-muted">Where</p>
+              <p className="text-xl font-semibold tracking-tight">{church.service.venue}, UKZN Howard College</p>
             </div>
-            <div className="flex items-center sm:pl-6">
-              <a href={church.service.directionsPdf} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-semibold text-gold hover:text-gold-soft">
-                <MapPin className="h-5 w-5" aria-hidden /> Get directions (PDF)
-              </a>
-            </div>
+            <a href={church.service.directionsPdf} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 self-center font-semibold text-blue hover:text-blue-deep">
+              <MapPin className="h-5 w-5" aria-hidden /> Directions (PDF)
+            </a>
           </div>
         </div>
       </section>
 
       {pinned.length > 0 && (
-        <section className="border-b border-line bg-white">
-          <div className="wrap grid gap-6 py-8 md:grid-cols-2">
+        <section className="wrap pb-6">
+          <div className="grid gap-4 md:grid-cols-2">
             {pinned.map((a) => (
-              <article key={a.id} className="border-l-2 border-gold pl-5">
-                <p className="text-sm text-muted">{formatDate(a.date)}</p>
+              <article key={a.id} className="rounded-2xl bg-sea-glass/60 px-6 py-5">
+                <p className="text-sm text-sea">{formatDate(a.date)}</p>
                 <h2 className="mt-1 text-2xl text-ink">{a.title}</h2>
-                <p className="mt-1.5 text-muted">{a.body}</p>
+                <p className="mt-1.5 text-ink/75">{a.body}</p>
               </article>
             ))}
           </div>
@@ -83,70 +82,77 @@ export default function Home() {
       )}
 
       {/* Latest service */}
-      <section className="wrap py-16 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="section-title">{settings.liveNow ? "Live now" : "The latest service"}</h2>
-          <Link to="/watch" className="link">
-            All services
-          </Link>
-        </div>
-        <div className="mt-8">
-          {settings.liveNow && settings.youtubeChannelId ? (
-            <div className="relative aspect-video overflow-hidden rounded-2xl bg-ink">
-              <iframe className="absolute inset-0 h-full w-full" src={liveEmbed(settings.youtubeChannelId)} title="Live service" allowFullScreen />
-            </div>
-          ) : latestId && latest ? (
-            <div className="grid gap-6 lg:grid-cols-[2fr_1fr] lg:items-end">
-              <VideoPlayer id={latestId} title={latest.title} />
-              <div>
-                <p className="text-muted">{formatDate(latest.date)}</p>
-                <h3 className="mt-1 text-3xl text-ink">{latest.title}</h3>
-                {latest.speaker && <p className="mt-2 text-lg text-muted">{latest.speaker}</p>}
-              </div>
-            </div>
-          ) : (
-            <div className="grid place-items-center rounded-2xl bg-ink-2 px-6 py-16 text-center text-white">
-              <p className="font-display text-2xl">Services will appear here</p>
-              <p className="mt-2 max-w-md text-white/70">
-                Once the team adds a YouTube link in Admin, the most recent Sunday plays right here.
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* For the household */}
-      <section className="border-y border-line bg-white">
+      <section className="mt-10 bg-ink text-white">
         <div className="wrap py-16 sm:py-20">
-          <h2 className="section-title max-w-xl">Everything the household needs, in one place</h2>
-          <div className="mt-10 grid gap-10 md:grid-cols-3">
-            <Door
-              icon={<HandHeart className="h-6 w-6" />}
-              title="Ask for prayer"
-              text="Send a request to the pastors, or to the prayer team as well. You choose who sees it."
-              to="/prayer"
-              action="Send a prayer request"
-            />
-            <Door
-              icon={<BookOpen className="h-6 w-6" />}
-              title="Teachings and study"
-              text="Sunday messages, series and study manuals from Pastor Randolph and visiting ministers."
-              to="/teachings"
-              action="Browse teachings"
-            />
-            <Door
-              icon={<School className="h-6 w-6" />}
-              title="Sunday School for parents"
-              text="This week's lessons, memory verses, take-home sheets and notices for each class."
-              to="/members/sunday-school"
-              action="Open Sunday School"
-            />
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="section-title text-white">{settings.liveNow ? "Live now" : "The latest service"}</h2>
+            <Link to="/watch" className="font-semibold text-blue-light underline decoration-blue-light/40 underline-offset-4 hover:decoration-blue-light">
+              All services
+            </Link>
+          </div>
+          <div className="mt-8">
+            {settings.liveNow && settings.youtubeChannelId ? (
+              <div className="relative aspect-video overflow-hidden rounded-[1.75rem] bg-ink-2">
+                <iframe className="absolute inset-0 h-full w-full" src={liveEmbed(settings.youtubeChannelId)} title="Live service" allowFullScreen />
+              </div>
+            ) : latestId && latest ? (
+              <div className="grid gap-8 lg:grid-cols-[2fr_1fr] lg:items-end">
+                <VideoPlayer id={latestId} title={latest.title} />
+                <div>
+                  <p className="text-white/60">{formatDate(latest.date)}</p>
+                  <h3 className="mt-1 text-3xl">{latest.title}</h3>
+                  {latest.speaker && <p className="mt-2 text-lg text-white/70">{latest.speaker}</p>}
+                </div>
+              </div>
+            ) : (
+              <div className="relative grid min-h-[16rem] place-items-center overflow-hidden rounded-[1.75rem] px-6 py-16 text-center sm:aspect-[16/7]">
+                <img src={congregation} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+                <div className="relative">
+                  <p className="text-2xl font-semibold tracking-tight sm:text-3xl">Sunday services will play here</p>
+                  <p className="mx-auto mt-2 max-w-md text-white/75">
+                    When the team adds a YouTube link in Admin, the most recent service appears in this spot.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
+      {/* For the household */}
+      <section className="wrap py-16 sm:py-24">
+        <h2 className="section-title max-w-2xl">Everything the household needs, in one place</h2>
+        <div className="mt-10 grid gap-5 lg:grid-cols-2 lg:grid-rows-2">
+          <Feature
+            big
+            img={fellowship}
+            alt="The church family praying together at their tables"
+            title="Ask for prayer"
+            text="Send a request to the pastors, or to the prayer team as well. You choose who sees it."
+            to="/prayer"
+            action="Send a prayer request"
+          />
+          <Feature
+            img={preaching}
+            alt="Pastor Randolph teaching from the pulpit"
+            title="Teachings and study"
+            text="Sunday messages, teaching series and study manuals."
+            to="/teachings"
+            action="Browse teachings"
+          />
+          <Feature
+            img={sundaySchool}
+            alt="Sunday School children performing a song with actions"
+            title="Sunday School for parents"
+            text="This week's lessons, memory verses and notices for each class."
+            to="/members/sunday-school"
+            action="Open Sunday School"
+          />
+        </div>
+      </section>
+
       {/* Recent teachings */}
-      <section className="wrap py-16 sm:py-20">
+      <section className="wrap pb-16 sm:pb-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="section-title">Recent messages</h2>
           <Link to="/teachings" className="link">
@@ -162,21 +168,21 @@ export default function Home() {
       </section>
 
       {/* House churches */}
-      <section className="bg-ink-2 text-white">
-        <div className="wrap grid gap-10 py-16 sm:py-20 lg:grid-cols-[1fr_1.2fr]">
+      <section className="bg-blue text-white">
+        <div className="wrap grid gap-12 py-16 sm:py-20 lg:grid-cols-[1fr_1.2fr]">
           <div>
-            <h2 className="text-3xl sm:text-4xl">Midweek, in each other's homes</h2>
-            <p className="mt-4 max-w-md text-white/75">
-              House churches meet in homes: {church.houseChurches.rhythm}. It's the easiest way to get to know the
-              family. {church.houseChurches.note}
+            <h2 className="text-4xl sm:text-5xl">Midweek, in each other's homes</h2>
+            <p className="mt-5 max-w-md text-lg text-white/85">
+              House churches meet {church.houseChurches.rhythm.replace("Every", "every")}. It's the easiest way to get to know
+              the family. {church.houseChurches.note}
             </p>
-            <Link to="/visit#house-churches" className="btn-gold mt-6">
+            <Link to="/visit#house-churches" className="btn mt-7 bg-white text-blue hover:bg-blue-soft">
               Find a house church
             </Link>
           </div>
-          <ul className="grid grid-cols-2 gap-x-8 gap-y-5 self-center sm:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-6 self-center sm:grid-cols-3">
             {church.houseChurches.areas.map((a) => (
-              <li key={a} className="border-t border-gold/40 pt-3 font-display text-xl">
+              <li key={a} className="border-t border-white/40 pt-3 text-xl font-semibold tracking-tight sm:text-2xl">
                 {a}
               </li>
             ))}
@@ -187,17 +193,37 @@ export default function Home() {
   );
 }
 
-function Door({ icon, title, text, to, action }: { icon: React.ReactNode; title: string; text: string; to: string; action: string }) {
+function Feature({
+  img,
+  alt,
+  title,
+  text,
+  to,
+  action,
+  big,
+}: {
+  img: string;
+  alt: string;
+  title: string;
+  text: string;
+  to: string;
+  action: string;
+  big?: boolean;
+}) {
   return (
-    <div>
-      <span className="grid h-12 w-12 place-items-center rounded-arch bg-sea-soft text-sea" aria-hidden>
-        {icon}
+    <Link
+      to={to}
+      className={`group relative flex min-h-[18rem] flex-col justify-end overflow-hidden rounded-[1.75rem] bg-ink p-6 text-white sm:p-8 ${big ? "lg:row-span-2 lg:min-h-[34rem]" : ""}`}
+    >
+      <img src={img} alt={alt} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" loading="lazy" />
+      <span className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/40 to-transparent" aria-hidden />
+      <span className="relative">
+        <span className={`block font-semibold tracking-tight ${big ? "text-4xl" : "text-3xl"}`}>{title}</span>
+        <span className="mt-2 block max-w-md text-white/80">{text}</span>
+        <span className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-ink group-hover:bg-blue group-hover:text-white">
+          {action}
+        </span>
       </span>
-      <h3 className="mt-4 text-2xl text-ink">{title}</h3>
-      <p className="mt-2 text-muted">{text}</p>
-      <Link to={to} className="link mt-3 inline-block">
-        {action}
-      </Link>
-    </div>
+    </Link>
   );
 }

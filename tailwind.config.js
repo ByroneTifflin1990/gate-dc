@@ -5,20 +5,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: "#13233A", 2: "#1C3150", 3: "#2A4264" },
-        gold: { DEFAULT: "#C9A23F", deep: "#9C7A22", soft: "#EBDDB2" },
-        sea: { DEFAULT: "#1F6F6B", soft: "#D6E8E6" },
-        mist: "#F2F4F3",
-        text: "#1A2230",
-        muted: "#5A6573",
-        line: "#D9DEDC",
+        // Taken from the Gate DC brand: open water, a silver podium, one clear blue.
+        paper: "#F4F6F5",
+        ink: { DEFAULT: "#0C1A24", 2: "#1B2C38" },
+        blue: { DEFAULT: "#2B3BD8", deep: "#1F2BA8", soft: "#E4E7FD", light: "#9AA4FF" },
+        sea: { DEFAULT: "#1E6B5C", glass: "#CFE5DD", soft: "#E6F2EE" },
+        text: "#0C1A24",
+        muted: "#55626C",
+        line: "#D6DDDA",
       },
       fontFamily: {
-        display: ['"Young Serif"', "Georgia", "serif"],
-        sans: ['"Albert Sans"', "system-ui", "sans-serif"],
+        display: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
+        sans: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
+        read: ['"Newsreader"', "Georgia", "serif"],
       },
-      maxWidth: { prose: "68ch" },
-      borderRadius: { arch: "999px 999px 0 0" },
+      maxWidth: { prose: "66ch" },
+      letterSpacing: { brand: "0.32em" },
     },
   },
   plugins: [typography],

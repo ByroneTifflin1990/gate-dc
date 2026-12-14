@@ -1,3 +1,7 @@
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource/newsreader/400.css";
+@import "@fontsource/newsreader/400-italic.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,25 +11,27 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-mist font-sans text-text antialiased;
+    @apply bg-paper font-sans text-text antialiased;
     font-size: 17px;
     line-height: 1.6;
+    font-variation-settings: "opsz" 14;
   }
   h1,
   h2,
   h3 {
-    @apply font-display font-normal;
-    letter-spacing: -0.01em;
-    line-height: 1.12;
+    @apply font-display font-semibold;
+    font-variation-settings: "opsz" 96;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
   }
   :focus-visible {
-    outline: 2px solid #c9a23f;
+    outline: 2px solid #2b3bd8;
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
   ::selection {
-    background: #ebddb2;
-    color: #13233a;
+    background: #cfe5dd;
+    color: #0c1a24;
   }
 }
 
@@ -36,23 +42,23 @@
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .btn-gold {
-    @apply btn bg-gold text-ink hover:bg-gold-soft;
+  .btn-blue {
+    @apply btn bg-blue text-white hover:bg-blue-deep;
   }
   .btn-ink {
     @apply btn bg-ink text-white hover:bg-ink-2;
   }
   .btn-line {
-    @apply btn border border-current hover:bg-white/10;
+    @apply btn border border-current hover:bg-ink/5;
   }
   .btn-quiet {
     @apply btn px-3 text-ink hover:bg-ink/5;
   }
   .link {
-    @apply font-semibold text-sea underline decoration-sea/30 underline-offset-4 hover:decoration-sea;
+    @apply font-semibold text-blue underline decoration-blue/30 underline-offset-4 hover:decoration-blue;
   }
   .field {
-    @apply block w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-[16px] text-text placeholder:text-muted/70 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/20;
+    @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[16px] text-text placeholder:text-muted/70 focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue/20;
   }
   .label {
     @apply mb-1.5 block text-[15px] font-semibold text-text;
@@ -64,30 +70,61 @@
     @apply rounded-2xl border border-line bg-white;
   }
   .section-title {
-    @apply text-3xl text-ink sm:text-4xl;
+    @apply text-3xl leading-[1.1] text-ink sm:text-[2.6rem];
+  }
+  .scripture {
+    @apply font-read italic;
+    letter-spacing: 0;
   }
 }
 
-/* The gate: two doors that open once, on first load. */
-.gate-door {
-  transition: transform 1.9s cubic-bezier(0.65, 0, 0.25, 1) 0.35s;
+/* The aperture: the ring from the Gate logo draws itself once, then the opening's lines slide in. */
+.aperture-ring {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: ring-draw 1.6s cubic-bezier(0.65, 0, 0.25, 1) 0.15s forwards;
 }
-.gate-open .gate-door-left {
-  transform: translateX(-101%);
+.aperture-line {
+  opacity: 0;
+  transform: translateX(14px);
+  animation: line-in 0.6s ease-out forwards;
 }
-.gate-open .gate-door-right {
-  transform: translateX(101%);
+.aperture-photo {
+  transform: scale(1.08);
+  opacity: 0;
+  animation: photo-in 1.4s ease-out 0.25s forwards;
 }
-.gate-light {
-  transition: opacity 2.4s ease 0.6s;
-  opacity: 0.35;
+@keyframes ring-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
-.gate-open .gate-light {
-  opacity: 1;
+@keyframes line-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes photo-in {
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gate-door,
-  .gate-light {
-    transition: none;
+  .aperture-ring,
+  .aperture-line,
+  .aperture-photo {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 }

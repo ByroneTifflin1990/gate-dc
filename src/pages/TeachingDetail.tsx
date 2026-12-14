@@ -51,10 +51,10 @@ export default function TeachingDetail() {
             <ArrowLeft className="h-4 w-4" aria-hidden /> All teachings
           </Link>
           <div className="mt-6 flex flex-wrap items-center gap-2">
-            <Badge tone="gold">
+            <Badge tone="blue">
               <KindIcon kind={t.kind} className="h-4 w-4" /> {KIND_LABEL[t.kind]}
             </Badge>
-            {t.visibility === "members" && <Badge tone="gold">Members</Badge>}
+            {t.visibility === "members" && <Badge tone="blue">Members</Badge>}
           </div>
           <h1 className="mt-4 max-w-3xl text-4xl sm:text-5xl">{t.title}</h1>
           <p className="mt-3 text-lg text-white/75">
@@ -70,7 +70,7 @@ export default function TeachingDetail() {
           {isAudioFile && <audio controls src={t.mediaUrl} className="w-full" preload="none" />}
           {t.summary && <p className="mt-8 max-w-prose whitespace-pre-line text-lg">{t.summary}</p>}
           {!vid && !isAudioFile && t.mediaUrl && (
-            <a href={t.mediaUrl} target="_blank" rel="noreferrer" className="btn-ink mt-8">
+            <a href={t.mediaUrl} target="_blank" rel="noreferrer" className="btn-blue mt-8">
               <ExternalLink className="h-4 w-4" aria-hidden /> Open {t.kind === "audio" ? "the audio" : "the teaching"}
             </a>
           )}
@@ -88,8 +88,8 @@ export default function TeachingDetail() {
               <ul className="mt-2 space-y-2">
                 {t.attachments.map((a) => (
                   <li key={a.url}>
-                    <a href={a.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-3 font-semibold text-ink hover:border-sea">
-                      <Download className="h-4 w-4 text-sea" aria-hidden /> {a.name}
+                    <a href={a.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-3 font-semibold text-ink hover:border-blue">
+                      <Download className="h-4 w-4 text-blue" aria-hidden /> {a.name}
                     </a>
                   </li>
                 ))}

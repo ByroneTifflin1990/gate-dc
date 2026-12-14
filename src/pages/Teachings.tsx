@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import preaching from "../assets/photos/pastor-preaching.webp";
 import { KIND_LABEL, TeachingRow } from "../components/TeachingRow";
 import { Empty, ErrorNote, PageHeader, Spinner } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
@@ -30,6 +31,8 @@ export default function Teachings() {
       <PageHeader
         title="Teachings"
         intro="Sunday messages, teaching series and study material. Members can also open study manuals and notes after signing in."
+        image={preaching}
+        imageAlt="Pastor Randolph Barnwell teaching at the podium"
       />
       <div className="wrap py-12">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
