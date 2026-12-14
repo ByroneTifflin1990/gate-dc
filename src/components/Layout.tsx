@@ -112,7 +112,7 @@ export function Layout() {
                   key={n.to}
                   to={n.to}
                   className={({ isActive }) =>
-                    clsx("py-2.5 font-display text-3xl font-semibold tracking-tight", isActive ? "text-blue" : "text-ink")
+                    clsx("py-2.5 font-display text-3xl font-display tracking-tight", isActive ? "text-blue" : "text-ink")
                   }
                 >
                   {n.label}
@@ -156,7 +156,7 @@ function Footer() {
         <div className="lg:col-span-2">
           <div className="flex items-center gap-3 text-white">
             <GateMark className="h-12 w-12 text-blue-light" />
-            <span className="font-display text-2xl font-semibold tracking-tight">{church.name}</span>
+            <span className="font-display text-2xl font-display tracking-tight">{church.name}</span>
           </div>
           <p className="mt-4 max-w-sm">
             Sundays at {church.service.time}, {church.service.venue}, {church.service.place}.

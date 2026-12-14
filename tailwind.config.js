@@ -15,8 +15,8 @@ export default {
         line: "#D6DDDA",
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
-        sans: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
+        display: ['"Montserrat Variable"', "Montserrat", "system-ui", "sans-serif"],
+        sans: ["Roboto", "system-ui", "sans-serif"],
         read: ['"Newsreader"', "Georgia", "serif"],
       },
       maxWidth: { prose: "66ch" },

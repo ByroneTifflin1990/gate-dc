@@ -45,7 +45,7 @@ export default function About() {
           </div>
           <ul>
             {church.mandate.map((m) => (
-              <li key={m} className="border-t border-white/30 py-4 text-xl font-semibold tracking-tight sm:text-2xl">
+              <li key={m} className="border-t border-white/30 py-4 text-xl font-display tracking-tight sm:text-2xl">
                 {m}
               </li>
             ))}
@@ -58,7 +58,7 @@ export default function About() {
         <dl className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {church.values.map((v) => (
             <div key={v.name} className="border-t-2 border-ink pt-4">
-              <dt className="text-2xl font-semibold tracking-tight text-ink">{v.name}</dt>
+              <dt className="text-2xl font-display tracking-tight text-ink">{v.name}</dt>
               <dd className="mt-2 text-muted">{v.text}</dd>
             </div>
           ))}

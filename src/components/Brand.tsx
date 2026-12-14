@@ -27,8 +27,8 @@ export function Lockup({ tone = "ink" }: { tone?: "ink" | "white" }) {
   return (
     <span className={`flex items-center gap-2.5 ${tone === "white" ? "text-white" : "text-ink"}`}>
       <GateMark className="h-9 w-9 text-blue" />
-      <span className="leading-none">
-        <span className="block text-[19px] font-bold tracking-brand">GATE</span>
+      <span className="font-display leading-none">
+        <span className="block text-[19px] font-extrabold tracking-brand">GATE</span>
         <span className="mt-1 block text-[9.5px] font-semibold tracking-[0.28em] opacity-70">DURBAN CENTRAL</span>
       </span>
     </span>
