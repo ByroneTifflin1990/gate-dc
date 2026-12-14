@@ -1,0 +1,20 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function role() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function canUpload() {
+      return request.auth != null && role() in ['teacher', 'team', 'admin']
+        && request.resource.size < 200 * 1024 * 1024;
+    }
+    match /public/{file=**} {
+      allow read: if true;
+      allow write: if canUpload();
+    }
+    match /members/{file=**} {
+      allow read: if request.auth != null && role() in ['member', 'teacher', 'team', 'admin'];
+      allow write: if canUpload();
+    }
+  }
+}

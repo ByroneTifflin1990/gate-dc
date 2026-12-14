@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function hasProfile() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
+    function role() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role; }
+    function isMember()  { return hasProfile() && role() in ['member', 'teacher', 'team', 'admin']; }
+    function isTeacher() { return hasProfile() && role() in ['teacher', 'team', 'admin']; }
+    function isTeam()    { return hasProfile() && role() in ['team', 'admin']; }
+    function isAdmin()   { return hasProfile() && role() == 'admin'; }
+
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // New accounts always start as 'pending'; only an admin can change a role.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'pending'
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'phone', 'role', 'createdAt']);
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    match /teachings/{id} {
+      allow read: if resource.data.visibility == 'public' || isMember();
+      allow write: if isTeam();
+    }
+
+    match /services/{id} {
+      allow read: if true;
+      allow write: if isTeam();
+    }
+
+    match /announcements/{id} {
+      allow read: if true;
+      allow write: if isTeam();
+    }
+
+    match /sundaySchool/{id} {
+      allow read: if isMember();
+      allow write: if isTeacher();
+    }
+
+    // Anyone may send a request. "pastors" requests are visible to admins only;
+    // "prayer-team" requests to the ministry team too. Senders can see their own.
+    match /prayerRequests/{id} {
+      allow create: if request.resource.data.status == 'new'
+        && request.resource.data.request is string
+        && request.resource.data.request.size() > 0
+        && request.resource.data.request.size() <= 4000
+        && request.resource.data.sharing in ['pastors', 'prayer-team']
+        && (request.resource.data.uid == null || (signedIn() && request.resource.data.uid == request.auth.uid))
+        && request.resource.data.keys().hasOnly(['name', 'contact', 'request', 'sharing', 'wantsContact', 'status', 'uid', 'createdAt']);
+      allow read: if isAdmin()
+        || (isTeam() && resource.data.sharing == 'prayer-team')
+        || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() || (isTeam() && resource.data.sharing == 'prayer-team');
+      allow delete: if isAdmin();
+    }
+  }
+}
