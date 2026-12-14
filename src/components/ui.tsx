@@ -18,7 +18,7 @@ export function PageHeader({
 }) {
   return (
     <header className="relative overflow-hidden border-b border-line">
-      <RingArc className="pointer-events-none absolute -right-24 -top-28 h-[26rem] w-[26rem] text-blue/25 sm:-right-10" />
+      <RingArc className="pointer-events-none absolute -top-16 right-[-6rem] hidden h-[30rem] w-[30rem] text-blue/10 md:block xl:right-[2%]" />
       <div className={clsx("wrap relative grid items-end gap-10 pb-12 pt-14 sm:pb-14 sm:pt-20", image && "lg:grid-cols-[1.3fr_1fr]")}>
         <div>
           <h1 className="max-w-3xl text-[2.75rem] text-ink sm:text-6xl">{title}</h1>

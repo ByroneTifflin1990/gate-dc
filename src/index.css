@@ -87,8 +87,8 @@
 }
 .aperture-line {
   opacity: 0;
-  transform: translateX(14px);
-  animation: line-in 0.6s ease-out forwards;
+  transform: translate(-26px, 15px);
+  animation: line-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 .aperture-photo {
   transform: scale(1.08);
