@@ -6,7 +6,7 @@ import { ErrorNote, PageHeader, friendlyError } from "../components/ui";
 import { api } from "../data";
 import { useAuth } from "../hooks/useAuth";
 import { church } from "../lib/church";
-import type { PrayerRequest } from "../lib/types";
+import { CONSENT_VERSION, type PrayerRequest } from "../lib/types";
 
 export default function Prayer() {
   const { user, profile } = useAuth();
@@ -15,6 +15,7 @@ export default function Prayer() {
   const [sharing, setSharing] = useState<PrayerRequest["sharing"]>("pastors");
   const [wantsContact, setWantsContact] = useState(false);
   const [contact, setContact] = useState("");
+  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
@@ -29,6 +30,7 @@ export default function Prayer() {
     e.preventDefault();
     if (request.trim().length < 5) return setError("Write a few words about what you'd like prayer for.");
     if (wantsContact && !contact.trim()) return setError("Add a phone number or email so we can reach you.");
+    if (!consent) return setError("Tick the box to agree to how we keep your request, so we can receive it.");
     setBusy(true);
     setError("");
     try {
@@ -40,6 +42,8 @@ export default function Prayer() {
         wantsContact,
         status: "new",
         uid: user?.uid ?? null,
+        consentAt: Date.now(),
+        consentVersion: CONSENT_VERSION,
         createdAt: Date.now(),
       });
       setSent(true);
@@ -79,6 +83,7 @@ export default function Prayer() {
                 onClick={() => {
                   setSent(false);
                   setRequest("");
+                  setConsent(false);
                 }}
               >
                 Send another request
@@ -131,6 +136,16 @@ export default function Prayer() {
                 </div>
               )}
             </div>
+            <label className="flex items-start gap-2.5 rounded-xl bg-paper p-4 text-[15px]">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#2B3BD8]" />
+              <span>
+                I agree that Gate DC may keep this request and share it only as I chose above, as set out in the{" "}
+                <Link to="/privacy" className="link">
+                  privacy notice
+                </Link>
+                .
+              </span>
+            </label>
             {error && <ErrorNote>{error}</ErrorNote>}
             <button className="btn-blue px-6 py-3" disabled={busy}>
               {busy ? "Sending…" : "Send prayer request"}

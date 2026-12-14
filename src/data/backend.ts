@@ -30,8 +30,10 @@ export interface Backend {
   onAuth(cb: (user: AuthUser | null) => void): () => void;
   getProfile(uid: string): Promise<Profile | null>;
   signIn(email: string, password: string): Promise<void>;
-  signUp(name: string, email: string, password: string, phone?: string): Promise<void>;
-  signInWithGoogle(): Promise<void>;
+  signUp(name: string, email: string, password: string, phone?: string, consent?: boolean): Promise<void>;
+  signInWithGoogle(consent?: boolean): Promise<void>;
+  /** Deletes the signed-in person's prayer requests, profile and login. */
+  deleteAccount(): Promise<void>;
   resetPassword(email: string): Promise<void>;
   signOut(): Promise<void>;
   demoSignIn?(role: Role): Promise<void>;

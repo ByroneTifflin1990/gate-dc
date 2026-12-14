@@ -24,6 +24,7 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -47,7 +48,8 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
     e.preventDefault();
     if (mode === "join") {
       if (!name.trim()) return setError("Add your full name so the pastors know who you are.");
-      run(() => api.signUp(name.trim(), email.trim(), password, phone.trim() || undefined));
+      if (!consent) return setError("Tick the box to agree to the privacy notice before creating your account.");
+      run(() => api.signUp(name.trim(), email.trim(), password, phone.trim() || undefined, true));
     } else run(() => api.signIn(email.trim(), password));
   }
 
@@ -103,6 +105,18 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
               />
               {mode === "join" && <p className="hint">At least 6 characters.</p>}
             </div>
+            {mode === "join" && (
+              <label className="flex items-start gap-2.5 text-[15px]">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#2B3BD8]" />
+                <span>
+                  I agree to the{" "}
+                  <Link to="/privacy" className="link">
+                    privacy notice
+                  </Link>{" "}
+                  and to Gate DC keeping my details for the members' area.
+                </span>
+              </label>
+            )}
             {error && <ErrorNote>{error}</ErrorNote>}
             {notice && <p className="rounded-lg bg-sea-glass px-4 py-3 text-[15px] text-sea">{notice}</p>}
             <button className="btn-blue w-full py-3" disabled={busy}>
@@ -111,7 +125,12 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
           </form>
 
           {hasFirebase && (
-            <button className="btn mt-3 w-full border border-line py-3 text-ink hover:bg-paper" onClick={() => run(() => api.signInWithGoogle())} disabled={busy}>
+            <button className="btn mt-3 w-full border border-line py-3 text-ink hover:bg-paper" onClick={() => {
+                if (mode === "join" && !consent) return setError("Tick the box to agree to the privacy notice first.");
+                run(() => api.signInWithGoogle(mode === "join"));
+              }}
+              disabled={busy}
+            >
               Continue with Google
             </button>
           )}

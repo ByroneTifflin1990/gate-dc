@@ -13,6 +13,7 @@ import { GateMark, Lockup } from "./Brand";
 const NAV = [
   { to: "/watch", label: "Watch" },
   { to: "/teachings", label: "Teachings" },
+  { to: "/events", label: "Events" },
   { to: "/prayer", label: "Prayer" },
   { to: "/visit", label: "Visit" },
   { to: "/about", label: "About" },
@@ -202,6 +203,18 @@ function Footer() {
                 {church.oversight.church}
               </a>
             </li>
+            <li>
+              <Link className="hover:text-white" to="/privacy">
+                Privacy notice
+              </Link>
+            </li>
+            {profile && (
+              <li>
+                <Link className="hover:text-white" to="/members/account">
+                  My account
+                </Link>
+              </li>
+            )}
             {profile && (
               <li>
                 <button className="inline-flex items-center gap-1.5 hover:text-white" onClick={() => api.signOut()}>

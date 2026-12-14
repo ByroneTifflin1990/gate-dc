@@ -8,12 +8,35 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: "Pastor / admin",
 };
 
+export interface NotifyPrefs {
+  /** Sunday School lessons and notices (members) */
+  sundaySchool?: boolean;
+  /** New events announced (members) */
+  events?: boolean;
+  /** New prayer requests (team / admin) */
+  prayer?: boolean;
+  /** New accounts waiting for approval (admin) */
+  signups?: boolean;
+}
+
+/** Staff duties (prayer, sign-ups) are on unless turned off; member emails are off unless turned on. */
+export function wantsEmail(p: Pick<Profile, "notify">, key: keyof NotifyPrefs): boolean {
+  const v = p.notify?.[key];
+  return typeof v === "boolean" ? v : key === "prayer" || key === "signups";
+}
+
+/** Bump when the privacy notice changes in a way people should agree to again. */
+export const CONSENT_VERSION = "2026-12";
+
 export interface Profile {
   id: string;
   displayName: string;
   email: string;
   phone?: string;
   role: Role;
+  notify?: NotifyPrefs;
+  consentAt?: number;
+  consentVersion?: string;
   createdAt: number;
 }
 
@@ -82,6 +105,34 @@ export interface PrayerRequest {
   status: PrayerStatus;
   uid?: string | null;
   pastoralNote?: string;
+  consentAt: number;
+  consentVersion: string;
+  createdAt: number;
+}
+
+export type EventCategory = "service" | "house-church" | "conference" | "youth" | "sunday-school" | "other";
+
+export const EVENT_CATEGORIES: Record<EventCategory, string> = {
+  service: "Service",
+  "house-church": "House church",
+  conference: "Conference",
+  youth: "Youth",
+  "sunday-school": "Sunday School",
+  other: "Other",
+};
+
+export interface ChurchEvent {
+  id: string;
+  title: string;
+  /** Local Durban time, "yyyy-mm-ddThh:mm" */
+  start: string;
+  end?: string;
+  location: string;
+  description?: string;
+  category: EventCategory;
+  visibility: Visibility;
+  /** Email members who have event notifications on */
+  announce?: boolean;
   createdAt: number;
 }
 
@@ -112,6 +163,7 @@ export type CollectionName =
   | "sundaySchool"
   | "prayerRequests"
   | "announcements"
+  | "events"
   | "users";
 
 export type CollectionMap = {
@@ -120,6 +172,7 @@ export type CollectionMap = {
   sundaySchool: SundaySchoolItem;
   prayerRequests: PrayerRequest;
   announcements: Announcement;
+  events: ChurchEvent;
   users: Profile;
 };
 

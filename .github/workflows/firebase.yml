@@ -1,0 +1,43 @@
+name: Deploy Firebase rules and functions
+
+# Runs when the security rules or the email functions change.
+# Needs two repository secrets:
+#   FIREBASE_SERVICE_ACCOUNT  - JSON key for a service account with the "Firebase Admin" role
+#   VITE_FIREBASE_PROJECT_ID  - the Firebase project ID (also used by the website build)
+on:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - firestore.indexes.json
+      - storage.rules
+      - functions/**
+      - firebase.json
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix functions
+      - name: Deploy
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          HAS_STORAGE: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+        run: |
+          if [ -z "$GOOGLE_APPLICATION_CREDENTIALS_JSON" ]; then
+            echo "FIREBASE_SERVICE_ACCOUNT secret not set yet - skipping Firebase deploy."
+            exit 0
+          fi
+          echo "$GOOGLE_APPLICATION_CREDENTIALS_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          if [ -n "$SITE_URL" ]; then echo "SITE_URL=$SITE_URL" > functions/.env; fi
+          ONLY="firestore,functions"
+          if [ -n "$HAS_STORAGE" ]; then ONLY="$ONLY,storage"; fi
+          npx --yes firebase-tools deploy --only "$ONLY" --project "$PROJECT_ID" --non-interactive --force

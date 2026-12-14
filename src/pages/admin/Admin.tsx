@@ -5,7 +5,7 @@ import { Badge, Empty, ErrorNote, Spinner, formatDate, friendlyError } from "../
 import { api } from "../../data";
 import { useAuth } from "../../hooks/useAuth";
 import { useCollection, useSettings } from "../../hooks/useData";
-import { CLASS_GROUPS, ROLE_LABELS, canEditContent, type PrayerStatus, type Role, type SiteSettings } from "../../lib/types";
+import { CLASS_GROUPS, EVENT_CATEGORIES, ROLE_LABELS, canEditContent, type PrayerStatus, type Role, type SiteSettings } from "../../lib/types";
 import { KIND_LABEL } from "../../components/TeachingRow";
 import { ResourceManager } from "./ResourceManager";
 
@@ -20,6 +20,7 @@ export function AdminLayout() {
     { to: "/admin/services", label: "Services", show: content },
     { to: "/admin/teachings", label: "Teachings", show: content },
     { to: "/admin/sunday-school", label: "Sunday School", show: true },
+    { to: "/admin/events", label: "Events", show: content },
     { to: "/admin/announcements", label: "Announcements", show: content },
     { to: "/admin/people", label: "People", show: profile?.role === "admin" },
     { to: "/admin/settings", label: "Settings", show: profile?.role === "admin" },
@@ -242,6 +243,44 @@ export function AdminSundaySchool() {
         { name: "attachments", label: "Take-home sheets and files", type: "attachments", folder: () => "members" },
       ]}
       summary={(s) => `${formatDate(s.date)}, ${CLASS_GROUPS[s.classGroup]}`}
+    />
+  );
+}
+
+const nextSunday = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+export function AdminEvents() {
+  return (
+    <ResourceManager
+      col="events"
+      title="Events"
+      noun="Event"
+      intro="Everything that's coming up. Past events drop off the public list by themselves. Tick “Email members” to tell everyone who has event emails turned on."
+      defaults={() => ({
+        title: "",
+        start: `${nextSunday()}T09:00`,
+        end: `${nextSunday()}T11:00`,
+        location: "UNITE Building, UKZN Howard College",
+        description: "",
+        category: "service",
+        visibility: "public",
+        announce: false,
+      })}
+      fields={[
+        { name: "title", label: "Title", type: "text", required: true },
+        { name: "category", label: "Type", type: "select", options: Object.entries(EVENT_CATEGORIES) as [string, string][] },
+        { name: "start", label: "Starts", type: "datetime", required: true },
+        { name: "end", label: "Ends", type: "datetime" },
+        { name: "location", label: "Where", type: "text", required: true },
+        { name: "visibility", label: "Who can see it", type: "select", options: [["public", "Everyone"], ["members", "Members only"]] },
+        { name: "description", label: "Details", type: "textarea" },
+        { name: "announce", label: "Email members about this event", type: "checkbox", hint: "Sent once, when you publish." },
+      ]}
+      summary={(e) => `${e.start.replace("T", " at ")}, ${EVENT_CATEGORIES[e.category]}${e.visibility === "members" ? ", members only" : ""}`}
     />
   );
 }

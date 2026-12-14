@@ -1,11 +1,11 @@
 import { church, defaultSettings } from "../lib/church";
-import type { CollectionMap, CollectionName, Profile, Role, SiteSettings } from "../lib/types";
+import { CONSENT_VERSION, type CollectionMap, type CollectionName, type Profile, type Role, type SiteSettings } from "../lib/types";
 import type { AuthUser, Backend } from "./backend";
 
 // Demo mode: everything is stored in this browser's localStorage so the platform
 // can be explored before Firebase is connected.
 
-const KEY = "gatedc-demo-v1";
+const KEY = "gatedc-demo-v2";
 const AUTH_KEY = "gatedc-demo-user";
 
 type Store = { [K in CollectionName]: CollectionMap[K][] } & { settings: SiteSettings };
@@ -38,6 +38,12 @@ let memoryUser: string | null = null;
 const now = Date.now();
 const day = 86_400_000;
 const iso = (offsetDays: number) => new Date(now + offsetDays * day).toISOString().slice(0, 10);
+/** The next given weekday (0 = Sunday) at least `minDays` away, as yyyy-mm-dd. */
+const nextWeekday = (dow: number, minDays = 1) => {
+  const d = new Date(now + minDays * day);
+  while (d.getDay() !== dow) d.setDate(d.getDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
 
 function seed(): Store {
   // The sermon list is the real "Latest sermons" list from the Gate resources page.
@@ -109,6 +115,8 @@ function seed(): Store {
         wantsContact: false,
         status: "new",
         uid: "demo-member",
+        consentAt: now - 2 * 3_600_000,
+        consentVersion: CONSENT_VERSION,
         createdAt: now - 2 * 3_600_000,
       },
     ],
@@ -122,11 +130,49 @@ function seed(): Store {
         createdAt: now,
       },
     ],
+    events: [
+      {
+        id: "e1",
+        title: "Sample event: Sunday service",
+        start: `${nextWeekday(0)}T09:00`,
+        end: `${nextWeekday(0)}T11:00`,
+        location: "UNITE Building, UKZN Howard College",
+        description: "Example event for demo mode. Add real events in Admin › Events.",
+        category: "service" as const,
+        visibility: "public" as const,
+        createdAt: now,
+      },
+      {
+        id: "e2",
+        title: "Sample event: House church evening",
+        start: `${nextWeekday(3)}T19:00`,
+        end: `${nextWeekday(3)}T20:30`,
+        location: "Homes across Durban",
+        description: "Example only. Members can see which home is hosting.",
+        category: "house-church" as const,
+        visibility: "members" as const,
+        createdAt: now,
+      },
+      {
+        id: "e3",
+        title: "Sample event: Family conference",
+        start: `${iso(40)}T18:30`,
+        end: `${iso(40)}T21:00`,
+        location: "UNITE Building, UKZN Howard College",
+        description: "Example only, to show how a longer listing looks on the events page.",
+        category: "conference" as const,
+        visibility: "public" as const,
+        createdAt: now,
+      },
+    ],
     users: (["admin", "team", "teacher", "member", "pending"] as Role[]).map((role) => ({
       id: `demo-${role}`,
       displayName: `Demo ${role}`,
       email: `${role}@demo.gatedc`,
       role,
+      notify: { sundaySchool: true, events: true, prayer: true, signups: true },
+      consentAt: now,
+      consentVersion: CONSENT_VERSION,
       createdAt: now,
     })),
   };
@@ -225,14 +271,31 @@ export function createDemoBackend(): Backend {
       if (!p) throw new Error("No demo account with that email. Use one of the demo buttons below.");
       setUser(p.id);
     },
-    async signUp(name, email, _pw, phone) {
+    async signUp(name, email, _pw, phone, consent) {
       const id = `u-${Math.random().toString(36).slice(2, 8)}`;
-      store.users.push({ id, displayName: name, email, phone, role: "pending", createdAt: Date.now() });
+      store.users.push({
+        id,
+        displayName: name,
+        email,
+        phone,
+        role: "pending",
+        notify: { sundaySchool: false, events: false },
+        ...(consent ? { consentAt: Date.now(), consentVersion: CONSENT_VERSION } : {}),
+        createdAt: Date.now(),
+      });
       commit();
       setUser(id);
     },
     async signInWithGoogle() {
       throw new Error("Google sign-in works once Firebase is connected.");
+    },
+    async deleteAccount() {
+      const u = currentUser();
+      if (!u) return;
+      store.prayerRequests = store.prayerRequests.filter((p) => p.uid !== u.uid);
+      store.users = store.users.filter((p) => p.id !== u.uid);
+      commit();
+      setUser(null);
     },
     async resetPassword() {
       await wait();

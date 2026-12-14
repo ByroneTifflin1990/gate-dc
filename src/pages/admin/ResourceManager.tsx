@@ -6,7 +6,7 @@ import { useCollection } from "../../hooks/useData";
 import type { Attachment, CollectionMap, CollectionName } from "../../lib/types";
 
 export type Field =
-  | { name: string; label: string; type: "text" | "url" | "date" | "textarea"; required?: boolean; hint?: string; upload?: "public" | "members" }
+  | { name: string; label: string; type: "text" | "url" | "date" | "datetime" | "textarea"; required?: boolean; hint?: string; upload?: "public" | "members" }
   | { name: string; label: string; type: "select"; options: [string, string][]; hint?: string }
   | { name: string; label: string; type: "checkbox"; hint?: string }
   | { name: string; label: string; type: "attachments"; hint?: string; folder: (values: Record<string, unknown>) => "public" | "members" };
@@ -198,11 +198,11 @@ function FieldInput({ field: f, values, set }: { field: Field; values: Record<st
       {f.type === "textarea" && (
         <textarea id={id} className="field min-h-[120px]" value={String(v ?? "")} onChange={(e) => set(f.name, e.target.value)} />
       )}
-      {(f.type === "text" || f.type === "url" || f.type === "date") && (
+      {(f.type === "text" || f.type === "url" || f.type === "date" || f.type === "datetime") && (
         <div className="flex gap-2">
           <input
             id={id}
-            type={f.type === "date" ? "date" : f.type === "url" ? "url" : "text"}
+            type={f.type === "date" ? "date" : f.type === "datetime" ? "datetime-local" : f.type === "url" ? "url" : "text"}
             className="field"
             value={String(v ?? "")}
             onChange={(e) => set(f.name, e.target.value)}

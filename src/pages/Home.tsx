@@ -6,6 +6,7 @@ import preaching from "../assets/photos/pastor-preaching.webp";
 import sundaySchool from "../assets/photos/sunday-school.webp";
 import { Aperture } from "../components/Brand";
 import { TeachingRow } from "../components/TeachingRow";
+import { EventCard, useUpcomingEvents } from "./Events";
 import { VideoPlayer } from "../components/Video";
 import { formatDate } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
@@ -21,6 +22,7 @@ export default function Home() {
   const services = useCollection("services");
   const teachings = useCollection("teachings", { where: member ? [] : [["visibility", "public"]] });
   const announcements = useCollection("announcements");
+  const events = useUpcomingEvents();
 
   const latest = services.rows.find((s) => s.featured) ?? services.rows[0];
   const latestId = latest ? youtubeId(latest.youtubeUrl) : null;
@@ -150,6 +152,27 @@ export default function Home() {
           />
         </div>
       </section>
+
+      {/* Coming up */}
+      {events.rows.length > 0 && (
+        <section className="wrap pb-16 sm:pb-24">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="section-title">Coming up</h2>
+            <Link to="/events" className="link">
+              All events
+            </Link>
+          </div>
+          <ul className="mt-6 grid gap-4 md:grid-cols-3">
+            {events.rows.slice(0, 3).map((e) => (
+              <li key={e.id}>
+                <Link to="/events" className="block h-full rounded-2xl transition-shadow hover:shadow-[0_0_0_2px_#2B3BD8]">
+                  <EventCard e={e} compact />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Recent teachings */}
       <section className="wrap pb-16 sm:pb-24">

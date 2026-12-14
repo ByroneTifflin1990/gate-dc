@@ -19,10 +19,12 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.role == 'pending'
-        && request.resource.data.keys().hasOnly(['displayName', 'email', 'phone', 'role', 'createdAt']);
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'phone', 'role', 'notify', 'consentAt', 'consentVersion', 'createdAt']);
+      // People can edit their own details, email preferences and consent, but never their own role.
       allow update: if isAdmin()
         || (signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role);
-      allow delete: if isAdmin();
+      // "Delete my account" removes the person's own profile.
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
     match /teachings/{id} {
@@ -40,6 +42,11 @@ service cloud.firestore {
       allow write: if isTeam();
     }
 
+    match /events/{id} {
+      allow read: if resource.data.visibility == 'public' || isMember();
+      allow write: if isTeam();
+    }
+
     match /sundaySchool/{id} {
       allow read: if isMember();
       allow write: if isTeacher();
@@ -54,12 +61,20 @@ service cloud.firestore {
         && request.resource.data.request.size() <= 4000
         && request.resource.data.sharing in ['pastors', 'prayer-team']
         && (request.resource.data.uid == null || (signedIn() && request.resource.data.uid == request.auth.uid))
-        && request.resource.data.keys().hasOnly(['name', 'contact', 'request', 'sharing', 'wantsContact', 'status', 'uid', 'createdAt']);
+        && request.resource.data.consentAt is int
+        && request.resource.data.consentVersion is string
+        && request.resource.data.keys().hasOnly(['name', 'contact', 'request', 'sharing', 'wantsContact', 'status', 'uid', 'consentAt', 'consentVersion', 'createdAt']);
       allow read: if isAdmin()
         || (isTeam() && resource.data.sharing == 'prayer-team')
         || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if isAdmin() || (isTeam() && resource.data.sharing == 'prayer-team');
-      allow delete: if isAdmin();
+      // Senders can delete their own requests; admins can delete any.
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // Outgoing emails are written by Cloud Functions only (the Admin SDK bypasses these rules).
+    match /mail/{id} {
+      allow read, write: if false;
     }
   }
 }
