@@ -129,3 +129,143 @@
     letter-spacing: -0.02em;
   }
 }
+
+/* ---------- Landing intro (Intro.tsx) ----------
+   0.00s ring draws · 0.95s dashes slide out · 1.15s G appears · 1.35s wordmark settles
+   1.85s zoom through the ring · 2.40s blue lifts away · 3.10s removed                */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #2b3bd8;
+  color: #fff;
+  cursor: pointer;
+  animation: intro-lift 0.6s ease-in 2.4s forwards;
+}
+.intro-stage {
+  display: grid;
+  justify-items: center;
+  gap: clamp(18px, 3vh, 30px);
+}
+.intro-zoom {
+  width: clamp(120px, 26vmin, 220px);
+  aspect-ratio: 1;
+  animation: intro-through 0.95s cubic-bezier(0.6, 0, 0.8, 0.2) 1.85s forwards;
+}
+.intro-mark {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.intro-ring {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: ring-draw 1s cubic-bezier(0.65, 0, 0.25, 1) 0.1s forwards;
+}
+.intro-dash {
+  opacity: 0;
+  transform: translate(-60px, 35px);
+  animation: line-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.intro-g {
+  opacity: 0;
+  transform: scale(0.7);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    intro-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) 1.15s forwards,
+    intro-fade-out 0.2s ease-in 1.85s forwards;
+}
+.intro-word {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  font-family: "Montserrat Variable", Montserrat, system-ui, sans-serif;
+  line-height: 1;
+  opacity: 0;
+  animation:
+    intro-fade-in 0.6s ease-out 1.35s forwards,
+    intro-fade-out 0.3s ease-in 1.85s forwards;
+}
+.intro-gate {
+  font-weight: 800;
+  font-size: clamp(30px, 6vmin, 48px);
+  letter-spacing: 0.9em;
+  margin-right: -0.9em;
+  animation: intro-track 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 1.35s forwards;
+}
+.intro-dc {
+  margin-top: 0.7em;
+  font-weight: 600;
+  font-size: clamp(11px, 1.8vmin, 14px);
+  letter-spacing: 0.34em;
+  opacity: 0.8;
+}
+.intro-skipbtn {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  padding: 10px 18px;
+  font: 600 15px/1 Roboto, system-ui, sans-serif;
+  color: #fff;
+  background: transparent;
+}
+.intro-skipbtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.intro-skip {
+  animation: intro-lift 0.4s ease-in forwards;
+}
+.intro-skip .intro-zoom,
+.intro-skip .intro-word {
+  animation-play-state: paused;
+}
+@keyframes intro-pop {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-track {
+  to {
+    letter-spacing: 0.32em;
+    margin-right: -0.32em;
+  }
+}
+@keyframes intro-through {
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(14);
+    opacity: 0;
+  }
+}
+@keyframes intro-lift {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Hero waits for the intro to finish before its own ring draws. */
+.aperture-ring {
+  animation-delay: calc(var(--intro-delay, 0s) + 0.15s);
+}
+.aperture-photo {
+  animation-delay: calc(var(--intro-delay, 0s) + 0.25s);
+}

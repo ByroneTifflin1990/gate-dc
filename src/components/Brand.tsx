@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { INTRO_SKIP_EVENT, intro } from "../lib/intro";
 import photo from "../assets/photos/hero-pastor.webp";
 
 /*
@@ -7,14 +8,14 @@ import photo from "../assets/photos/hero-pastor.webp";
  * parallel slashes at 30°, leaving three dashes; the G is traced from the original.
  */
 export const LOGO_G = "M-67,-88 L-81,-74 L-87,-66 L-97,-47 L-103,-28 L-106,-6 L-105,19 L-100,41 L-91,61 L-79,78 L-59,96 L-39,107 L-25,112 L1,117 L33,117 L55,114 L86,105 L100,98 L100,-18 L10,-18 L10,24 L51,24 L52,25 L52,64 L50,66 L40,69 L27,71 L10,71 L-5,68 L-19,62 L-26,57 L-36,47 L-44,33 L-49,15 L-49,-12 L-44,-30 L-35,-45 L-21,-58 L-2,-67 L9,-69 L23,-69 L41,-65 L56,-57 L66,-49 L98,-85 L98,-87 L85,-97 L67,-106 L47,-112 L28,-115 L0,-115 L-22,-111 L-48,-101Z";
-const SLASHES: [number, number][] = [
+export const SLASHES: [number, number][] = [
   [-27, 35.4],
   [57.6, 35.9],
   [143.2, 35.2],
   [228.3, 35.7],
 ];
 // Bands (in the slash frame) that hold the three dashes.
-const DASHES: [number, number][] = [
+export const DASHES: [number, number][] = [
   [8.4, 49.2],
   [93.5, 49.7],
   [178.4, 49.9],
@@ -60,8 +61,17 @@ export function Lockup({ tone = "ink" }: { tone?: "ink" | "white" }) {
  */
 export function Aperture({ src = photo, alt }: { src?: string; alt: string }) {
   const id = useSvgId();
+  // Hold the hero's own animation until the landing intro lifts. Set once at mount (and on skip)
+  // so the animations never jump.
+  const mounted = useRef(performance.now());
+  const [delay, setDelay] = useState(() => Math.max(0, intro.endsAt - performance.now()));
+  useEffect(() => {
+    const onSkip = () => setDelay(Math.max(0, intro.endsAt - mounted.current));
+    window.addEventListener(INTRO_SKIP_EVENT, onSkip);
+    return () => window.removeEventListener(INTRO_SKIP_EVENT, onSkip);
+  }, []);
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[340px] sm:max-w-[520px]">
+    <div className="relative mx-auto aspect-square w-full max-w-[340px] sm:max-w-[520px]" style={{ "--intro-delay": `${Math.round(delay)}ms` } as CSSProperties}>
       <div className="absolute inset-[12.6%] overflow-hidden rounded-full bg-ink">
         <img src={src} alt={alt} className="aperture-photo h-full w-full object-cover" />
       </div>
@@ -83,7 +93,7 @@ export function Aperture({ src = photo, alt }: { src?: string; alt: string }) {
         </g>
         {DASHES.map((_, i) => (
           <g key={i} mask={`url(#${id}-d${i})`}>
-            <circle className="aperture-line" style={{ animationDelay: `${1.35 + i * 0.14}s` }} r="338" fill="none" stroke="currentColor" strokeWidth="72" />
+            <circle className="aperture-line" style={{ animationDelay: `calc(var(--intro-delay, 0s) + ${1.35 + i * 0.14}s)` }} r="338" fill="none" stroke="currentColor" strokeWidth="72" />
           </g>
         ))}
       </svg>

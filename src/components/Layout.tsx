@@ -9,6 +9,9 @@ import { useSettings } from "../hooks/useData";
 import { church } from "../lib/church";
 import { canEditContent, canEditSundaySchool } from "../lib/types";
 import { GateMark, Lockup } from "./Brand";
+import { Intro, shouldPlayIntro } from "./Intro";
+
+const playIntro = shouldPlayIntro();
 
 const NAV = [
   { to: "/watch", label: "Watch" },
@@ -35,6 +38,7 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {playIntro && <Intro />}
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-blue">
         Skip to content
       </a>
