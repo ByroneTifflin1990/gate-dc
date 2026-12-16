@@ -44,13 +44,22 @@ export function Intro() {
     const t = setTimeout(finish, LENGTH_MS);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && skip();
     window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
     return () => {
       clearTimeout(t);
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
     };
   }, [finish, skip]);
+
+  // Lock page scrolling only while the intro is on screen, and always release it when it ends.
+  useEffect(() => {
+    if (phase === "done") return;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prev;
+    };
+  }, [phase]);
 
   if (phase === "done") return null;
 
