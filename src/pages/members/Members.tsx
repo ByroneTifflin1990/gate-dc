@@ -1,10 +1,9 @@
-import clsx from "clsx";
 import { BookOpen, Download, HandHeart, School } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import sundaySchoolPhoto from "../../assets/photos/sunday-school.webp";
 import { TeachingRow } from "../../components/TeachingRow";
-import { Badge, Empty, ErrorNote, PageHeader, Spinner, formatDate, friendlyError } from "../../components/ui";
+import { Badge, Empty, ErrorNote, PageHeader, Segmented, Spinner, formatDate, friendlyError } from "../../components/ui";
 import { useAuth } from "../../hooks/useAuth";
 import { useCollection } from "../../hooks/useData";
 import { api, hasFirebase } from "../../data";
@@ -70,12 +69,12 @@ export function MembersHub() {
 function Tile({ to, icon, title, text, tone }: { to: string; icon: React.ReactNode; title: string; text: string; tone: Tone }) {
   const t = TONES[tone];
   return (
-    <Link to={to} className={`group panel block overflow-hidden border-t-4 p-6 transition-shadow hover:shadow-lg ${t.border}`}>
-      <span className={`grid h-12 w-12 place-items-center rounded-full ${t.solid} ${t.on} [&>svg]:h-6 [&>svg]:w-6`} aria-hidden>
+    <Link to={to} className="group panel flex flex-col p-6 transition-[border-color,box-shadow] hover:border-ink/20 hover:shadow-lift">
+      <span className={`grid h-11 w-11 place-items-center rounded-ctl ${t.solid} ${t.on} [&>svg]:h-5 [&>svg]:w-5`} aria-hidden>
         {icon}
       </span>
-      <h2 className="mt-4 text-2xl text-ink group-hover:text-blue">{title}</h2>
-      <p className="mt-1 text-muted">{text}</p>
+      <h2 className="mt-5 text-xl text-ink">{title}</h2>
+      <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{text}</p>
     </Link>
   );
 }
@@ -95,21 +94,12 @@ export function SundaySchool() {
         imageAlt="Sunday School children singing with actions"
       />
       <div className="wrap py-12">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by class">
-          {(["", ...Object.keys(CLASS_GROUPS).filter((k) => k !== "all")] as (ClassGroup | "")[]).map((g) => (
-            <button
-              key={g || "every"}
-              onClick={() => setGroup(g)}
-              aria-pressed={group === g}
-              className={clsx(
-                "rounded-full border px-4 py-2 text-[15px] font-semibold",
-                group === g ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink",
-              )}
-            >
-              {g ? CLASS_GROUPS[g] : "Every class"}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Filter by class"
+          value={group}
+          onChange={setGroup}
+          options={[["", "Every class"], ...(Object.keys(CLASS_GROUPS).filter((k) => k !== "all") as ClassGroup[]).map((g) => [g, CLASS_GROUPS[g]] as [ClassGroup, string])]}
+        />
         <div className="mt-8 space-y-5">
           {error && <ErrorNote>{error}</ErrorNote>}
           {loading ? (
@@ -138,7 +128,7 @@ export function SundaySchool() {
                   <ul className="mt-4 flex flex-wrap gap-2">
                     {item.attachments.map((a) => (
                       <li key={a.url}>
-                        <a href={a.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[15px] font-semibold text-ink hover:border-blue hover:text-blue">
+                        <a href={a.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-ctl border border-ink/10 px-4 py-2 text-[15px] font-semibold text-ink hover:border-blue hover:text-blue">
                           <Download className="h-4 w-4" aria-hidden /> {a.name}
                         </a>
                       </li>
@@ -166,7 +156,7 @@ export function Study() {
         ) : rows.length === 0 ? (
           <Empty title="No study material yet">When the pastors share manuals or notes with members, they'll be here.</Empty>
         ) : (
-          <div className="divide-y divide-line border-y border-line">
+          <div className="divide-y divide-line border-y border-ink/10">
             {rows.map((t) => (
               <TeachingRow key={t.id} t={t} locked={false} />
             ))}
@@ -242,7 +232,7 @@ export function ConsentPrompt() {
   const [busy, setBusy] = useState(false);
   if (!profile || profile.consentVersion === CONSENT_VERSION) return null;
   return (
-    <div className="mb-8 rounded-2xl border border-blue/30 bg-blue-soft p-6">
+    <div className="mb-8 rounded-card border border-blue/30 bg-blue-soft p-6">
       <h2 className="text-xl text-ink">Please read our privacy notice</h2>
       <p className="mt-1 max-w-prose text-ink/80">
         It explains how we keep your details and prayer requests. Agree to it to keep using the members' area.
@@ -320,7 +310,7 @@ export function MyAccount() {
               {options
                 .filter((o) => o.show)
                 .map((o) => (
-                  <label key={o.key} className="flex items-start gap-3 rounded-xl border border-line p-4">
+                  <label key={o.key} className="flex items-start gap-3 rounded-ctl border border-ink/10 p-4">
                     <input
                       type="checkbox"
                       className="mt-1 h-4 w-4 accent-[#2B3BD8]"
@@ -355,7 +345,7 @@ export function MyAccount() {
             </p>
             <Link to="/members/prayers" className="link mt-3 inline-block">See or delete my prayer requests</Link>
           </div>
-          <div className="rounded-2xl border border-red-200 bg-red-50/60 p-5">
+          <div className="rounded-card border border-red-200 bg-red-50/60 p-5">
             <h2 className="text-xl text-ink">Delete my account</h2>
             <p className="mt-1 text-[15px] text-muted">
               Removes your details, your prayer requests and your login. You can always join again later.

@@ -1,16 +1,16 @@
 import clsx from "clsx";
 import { CalendarPlus, Lock, MapPin } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Badge, Empty, ErrorNote, PageHeader, Spinner } from "../components/ui";
+import { Empty, ErrorNote, PageHeader, Segmented, Spinner } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
 import { useCollection } from "../hooks/useData";
-import { dayParts, downloadIcs, googleCalendarUrl, isUpcoming, whenText } from "../lib/calendar";
+import { dayParts, downloadIcs, googleCalendarUrl, isUpcoming, toDate } from "../lib/calendar";
 import { church } from "../lib/church";
-import { EVENT_CATEGORIES, isMember, type ChurchEvent, type EventCategory } from "../lib/types";
 import { TONES, type Tone } from "../lib/tones";
+import { EVENT_CATEGORIES, isMember, type ChurchEvent, type EventCategory } from "../lib/types";
 
-const CATEGORY_TONE: Record<EventCategory, Tone> = {
+export const CATEGORY_TONE: Record<EventCategory, Tone> = {
   service: "blue",
   "house-church": "lagoon",
   conference: "hibiscus",
@@ -28,6 +28,9 @@ export function useUpcomingEvents() {
   return { ...q, rows: q.rows.filter(isUpcoming) };
 }
 
+const time = (local: string) =>
+  toDate(local).toLocaleTimeString("en-ZA", { timeZone: "Africa/Johannesburg", hour: "2-digit", minute: "2-digit", hour12: false });
+
 export default function Events() {
   const { profile } = useAuth();
   const member = isMember(profile?.role);
@@ -36,7 +39,6 @@ export default function Events() {
   const list = rows.filter((e) => !cat || e.category === cat);
   const cats = [...new Set(rows.map((e) => e.category))];
 
-  // Group by month
   const groups: [string, ChurchEvent[]][] = [];
   for (const e of list) {
     const k = dayParts(e).monthKey;
@@ -50,24 +52,17 @@ export default function Events() {
       <PageHeader
         title="Events"
         tone="lagoon"
-        intro={`What's coming up at Gate DC. Sundays are at ${church.service.time}, and house churches meet ${church.houseChurches.rhythm.toLowerCase().replace("wednesday", "Wednesday")}.`}
+        intro={`Sundays are at ${church.service.time} at the ${church.service.venue}. House churches meet every second Wednesday at 7pm. Everything else that's coming up is here.`}
       />
-      <div className="wrap py-12">
+      <div className="wrap section pt-10">
         {cats.length > 1 && (
-          <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter events">
-            {(["", ...cats] as (EventCategory | "")[]).map((c) => (
-              <button
-                key={c || "all"}
-                aria-pressed={cat === c}
-                onClick={() => setCat(c)}
-                className={clsx(
-                  "rounded-full border px-4 py-2 text-[15px] font-semibold",
-                  cat === c ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink",
-                )}
-              >
-                {c ? EVENT_CATEGORIES[c] : "Everything"}
-              </button>
-            ))}
+          <div className="mb-10">
+            <Segmented
+              label="Filter events"
+              value={cat}
+              onChange={setCat}
+              options={[["", "Everything"], ...cats.map((c) => [c, EVENT_CATEGORIES[c]] as [EventCategory, string])]}
+            />
           </div>
         )}
 
@@ -75,27 +70,25 @@ export default function Events() {
         {loading ? (
           <Spinner />
         ) : groups.length === 0 ? (
-          <Empty title="No events coming up">New events are added here as they're planned.</Empty>
+          <Empty title="No events coming up">New events appear here as they're planned.</Empty>
         ) : (
-          <div className="space-y-12">
+          <div className="space-y-14">
             {groups.map(([month, evs]) => (
-              <section key={month}>
-                <h2 className="text-2xl text-ink">{month}</h2>
-                <ul className="mt-4 space-y-4">
+              <section key={month} className="grid gap-4 lg:grid-cols-12">
+                <h2 className="display text-2xl text-ink lg:sticky lg:top-24 lg:col-span-3 lg:self-start">{month}</h2>
+                <div className="lg:col-span-9">
                   {evs.map((e) => (
-                    <li key={e.id}>
-                      <EventCard e={e} />
-                    </li>
+                    <AgendaRow key={e.id} e={e} />
                   ))}
-                </ul>
+                </div>
               </section>
             ))}
           </div>
         )}
 
         {!member && (
-          <p className="mt-10 text-[15px] text-muted">
-            Some events, like house-church evenings, are only listed for members.{" "}
+          <p className="mt-12 text-[15px] text-muted">
+            House-church evenings and some events are listed for members only.{" "}
             <Link to="/account/sign-in" className="link">
               Sign in to see them
             </Link>
@@ -106,41 +99,76 @@ export default function Events() {
   );
 }
 
-export function EventCard({ e, compact }: { e: ChurchEvent; compact?: boolean }) {
+/** One line in the agenda: date block, details, add-to-calendar. */
+export function AgendaRow({ e, compact }: { e: ChurchEvent; compact?: boolean }) {
   const d = dayParts(e);
   const t = TONES[CATEGORY_TONE[e.category]];
   return (
-    <article className={clsx("panel grid grid-cols-[auto_1fr] gap-5 p-5 sm:p-6", !compact && "sm:grid-cols-[auto_1fr_auto] sm:items-center")}>
-      <div className={`grid h-[4.5rem] w-[4.5rem] place-content-center rounded-full text-center ${t.solid} ${t.on}`} aria-hidden>
-        <span className="font-display text-2xl leading-none">{d.day}</span>
-        <span className="mt-0.5 text-[14px] font-medium opacity-85">{d.month}</span>
+    <article className="grid grid-cols-[3.75rem_1fr] gap-x-5 gap-y-3 border-t border-ink/10 py-5 first:border-t-0 sm:grid-cols-[4.5rem_1fr_auto] sm:items-start">
+      <div className="text-center leading-none">
+        <p className="text-[13px] font-medium text-muted">{d.weekday}</p>
+        <p className="display mt-1 text-[2.1rem] tabular-nums text-ink">{d.day}</p>
+        <p className="mt-1 text-[13px] font-medium text-muted">{d.month}</p>
       </div>
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${t.chip}`}>{EVENT_CATEGORIES[e.category]}</span>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+          <span className="inline-flex items-center gap-1.5 font-medium text-ink/80">
+            <span className={clsx("h-2 w-2 rounded-full", t.solid)} aria-hidden />
+            {EVENT_CATEGORIES[e.category]}
+          </span>
+          <span className="tabular-nums">
+            {time(e.start)}
+            {e.end ? `–${time(e.end)}` : ""}
+          </span>
           {e.visibility === "members" && (
-            <Badge tone="blue">
+            <span className="inline-flex items-center gap-1">
               <Lock className="h-3.5 w-3.5" aria-hidden /> Members
-            </Badge>
+            </span>
           )}
-        </div>
-        <h3 className="mt-2 text-xl text-ink sm:text-2xl">{e.title}</h3>
-        <p className="mt-1 text-[15px] text-ink/80">{whenText(e)}</p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-[15px] text-muted">
-          <MapPin className="h-4 w-4 shrink-0" aria-hidden /> {e.location}
         </p>
-        {!compact && e.description && <p className="mt-3 max-w-prose whitespace-pre-line text-muted">{e.description}</p>}
+        <h3 className="mt-1.5 text-xl leading-snug text-ink">{e.title}</h3>
+        <p className="mt-1 flex items-start gap-1.5 text-[15px] text-muted">
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {e.location}
+        </p>
+        {!compact && e.description && <p className="mt-3 max-w-prose whitespace-pre-line text-[15px] leading-relaxed text-ink/75">{e.description}</p>}
       </div>
-      {!compact && (
-        <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-1 sm:flex-col">
-          <a href={googleCalendarUrl(e)} target="_blank" rel="noreferrer" className="btn border border-line py-2 text-sm text-ink hover:border-blue hover:text-blue">
-            <CalendarPlus className="h-4 w-4" aria-hidden /> Google Calendar
+      <div className="col-start-2 sm:col-start-auto">
+        <AddToCalendar e={e} />
+      </div>
+    </article>
+  );
+}
+
+function AddToCalendar({ e }: { e: ChurchEvent }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const close = (ev: MouseEvent) => ref.current && !ref.current.contains(ev.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+  return (
+    <div className="relative" ref={ref}>
+      <button className="btn-line btn-sm" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu">
+        <CalendarPlus className="h-4 w-4" aria-hidden /> Add to calendar
+      </button>
+      {open && (
+        <div role="menu" className="absolute left-0 z-10 mt-2 w-52 overflow-hidden rounded-card border border-ink/10 bg-white py-1.5 shadow-lift sm:left-auto sm:right-0">
+          <a role="menuitem" href={googleCalendarUrl(e)} target="_blank" rel="noreferrer" className="block px-3.5 py-2 text-[15px] hover:bg-paper" onClick={() => setOpen(false)}>
+            Google Calendar
           </a>
-          <button onClick={() => downloadIcs(e)} className="btn border border-line py-2 text-sm text-ink hover:border-blue hover:text-blue">
-            <CalendarPlus className="h-4 w-4" aria-hidden /> Apple / Outlook
+          <button
+            role="menuitem"
+            className="block w-full px-3.5 py-2 text-left text-[15px] hover:bg-paper"
+            onClick={() => {
+              downloadIcs(e);
+              setOpen(false);
+            }}
+          >
+            Apple or Outlook (.ics)
           </button>
         </div>
       )}
-    </article>
+    </div>
   );
 }

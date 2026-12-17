@@ -37,41 +37,61 @@
 }
 
 @layer components {
+  /* Layout: one container width, one gutter, one vertical rhythm. */
   .wrap {
-    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+    @apply mx-auto w-full max-w-site px-5 sm:px-8 lg:px-10;
   }
+  .section {
+    @apply py-16 sm:py-24;
+  }
+
+  /* Controls: 44px tall, 10px corners. Pills are kept for filters only. */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-ctl px-5 text-[15px] font-semibold transition-[background-color,color,border-color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-blue {
-    @apply btn bg-blue text-white hover:bg-blue-deep;
+    @apply btn bg-blue text-white shadow-[inset_0_-1px_0_rgba(0,0,0,.15)] hover:bg-blue-deep;
   }
   .btn-ink {
     @apply btn bg-ink text-white hover:bg-ink-2;
   }
   .btn-line {
-    @apply btn border border-current hover:bg-ink/5;
+    @apply btn border border-ink/20 bg-white text-ink hover:border-ink/40 hover:bg-paper;
   }
   .btn-quiet {
-    @apply btn px-3 text-ink hover:bg-ink/5;
+    @apply btn h-9 px-3 text-ink hover:bg-ink/5;
+  }
+  .btn-sm {
+    @apply h-9 px-3.5 text-sm;
   }
   .link {
-    @apply font-semibold text-blue underline decoration-blue/30 underline-offset-4 hover:decoration-blue;
+    @apply font-semibold text-blue underline decoration-blue/30 underline-offset-4 transition-colors hover:decoration-blue;
   }
   .field {
-    @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[16px] text-text placeholder:text-muted/70 focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue/20;
+    @apply block h-11 w-full rounded-ctl border border-ink/15 bg-white px-3.5 text-[16px] text-text shadow-[inset_0_1px_2px_rgba(12,26,36,.04)] placeholder:text-muted/70 focus:border-blue focus:outline-none focus:ring-4 focus:ring-blue/15;
+  }
+  textarea.field {
+    @apply h-auto py-3;
   }
   .label {
-    @apply mb-1.5 block text-[15px] font-semibold text-text;
+    @apply mb-1.5 block text-sm font-semibold text-text;
   }
   .hint {
-    @apply mt-1 text-sm text-muted;
+    @apply mt-1.5 text-sm text-muted;
   }
   .panel {
-    @apply rounded-2xl border border-line bg-white;
+    @apply rounded-card border border-ink/10 bg-white;
+  }
+
+  /* Type */
+  .display {
+    @apply font-display font-bold tracking-[-0.035em];
   }
   .section-title {
-    @apply text-3xl leading-[1.1] text-ink sm:text-[2.6rem];
+    @apply text-[1.9rem] leading-[1.1] text-ink sm:text-[2.5rem];
+  }
+  .meta {
+    @apply text-sm text-muted tabular-nums;
   }
   .scripture {
     @apply font-read italic;

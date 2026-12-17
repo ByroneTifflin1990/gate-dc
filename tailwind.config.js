@@ -23,7 +23,12 @@ export default {
         sans: ["Roboto", "system-ui", "sans-serif"],
         read: ['"Newsreader"', "Georgia", "serif"],
       },
-      maxWidth: { prose: "66ch" },
+      maxWidth: { prose: "66ch", site: "1240px" },
+      borderRadius: { ctl: "10px", card: "16px", media: "20px" },
+      boxShadow: {
+        lift: "0 1px 2px rgba(12,26,36,.06), 0 8px 24px -12px rgba(12,26,36,.18)",
+        bar: "0 1px 0 rgba(12,26,36,.08), 0 6px 20px -14px rgba(12,26,36,.35)",
+      },
       letterSpacing: { brand: "0.32em" },
     },
   },

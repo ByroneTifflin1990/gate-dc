@@ -67,7 +67,7 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
   return (
     <div className="bg-ink bg-cover bg-center" style={{ backgroundImage: `linear-gradient(rgba(12,26,36,.82), rgba(12,26,36,.82)), url(${congregation})` }}>
       <div className="wrap grid min-h-[calc(100vh-4rem)] place-items-center py-14">
-        <div className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-8">
+        <div className="w-full max-w-md rounded-card bg-white p-6 sm:p-8">
           <GateMark className="h-11 w-11 text-blue" />
           <h1 className="mt-4 text-3xl text-ink">{mode === "join" ? "Join the members' area" : "Member sign-in"}</h1>
           <p className="mt-2 text-muted">
@@ -125,7 +125,7 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
           </form>
 
           {hasFirebase && (
-            <button className="btn mt-3 w-full border border-line py-3 text-ink hover:bg-paper" onClick={() => {
+            <button className="btn mt-3 w-full border border-ink/10 py-3 text-ink hover:bg-paper" onClick={() => {
                 if (mode === "join" && !consent) return setError("Tick the box to agree to the privacy notice first.");
                 run(() => api.signInWithGoogle(mode === "join"));
               }}
@@ -147,11 +147,11 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
           </div>
 
           {!hasFirebase && api.demoSignIn && (
-            <div className="mt-8 border-t border-line pt-6">
+            <div className="mt-8 border-t border-ink/10 pt-6">
               <p className="text-sm font-semibold text-ink">Demo mode: try the platform as</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {(["admin", "team", "teacher", "member", "pending"] as Role[]).map((r) => (
-                  <button key={r} className="rounded-full border border-line px-3 py-1.5 text-sm hover:border-blue hover:text-blue" onClick={() => run(() => api.demoSignIn!(r))}>
+                  <button key={r} className="btn-line btn-sm" onClick={() => run(() => api.demoSignIn!(r))}>
                     {ROLE_LABELS[r]}
                   </button>
                 ))}

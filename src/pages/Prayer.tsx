@@ -115,7 +115,7 @@ export default function Prayer() {
                     ["prayer-team", "Pastors and the prayer team", "A small, trusted team joins in prayer."],
                   ] as const
                 ).map(([v, label, hint]) => (
-                  <label key={v} className={`cursor-pointer rounded-xl border p-4 ${sharing === v ? "border-blue bg-blue-soft/60" : "border-line"}`}>
+                  <label key={v} className={`cursor-pointer rounded-ctl border p-4 ${sharing === v ? "border-blue bg-blue-soft/60" : "border-ink/10"}`}>
                     <input type="radio" name="sharing" value={v} checked={sharing === v} onChange={() => setSharing(v)} className="mr-2 accent-[#2B3BD8]" />
                     <span className="font-semibold">{label}</span>
                     <span className="mt-1 block text-sm text-muted">{hint}</span>

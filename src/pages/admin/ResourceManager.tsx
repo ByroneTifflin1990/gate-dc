@@ -83,7 +83,7 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl text-ink sm:text-4xl">{title}</h1>
+          <h1 className="display text-[1.75rem] text-ink sm:text-[2rem]">{title}</h1>
           <p className="mt-1 max-w-prose text-muted">{intro}</p>
         </div>
         {!editing && (
@@ -131,19 +131,24 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
         ) : rows.length === 0 ? (
           <Empty title={`No ${noun.toLowerCase()}s yet`}>Choose “New {noun.toLowerCase()}” to add the first one.</Empty>
         ) : (
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
+          <div className="panel overflow-hidden">
+          <div className="hidden grid-cols-[1fr_auto] border-b border-ink/10 bg-paper px-5 py-2.5 text-[13px] font-medium text-muted sm:grid">
+            <span>{noun}</span>
+            <span className="pr-2">{rows.length} total</span>
+          </div>
+          <ul className="divide-y divide-ink/10">
             {rows.map((r) => {
               const row = r as Row<K> & { id: string; title?: string };
               return (
-                <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-paper/60">
                   <div className="min-w-0">
                     <p className="font-semibold text-ink">{row.title}</p>
-                    <div className="text-sm text-muted">{summary(row)}</div>
+                    <div className="meta mt-0.5">{summary(row)}</div>
                   </div>
                   {confirmId === row.id ? (
                     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Confirm delete">
                       <span className="text-sm text-muted">Delete for good?</span>
-                      <button className="btn bg-red-700 py-1.5 text-sm text-white hover:bg-red-800" onClick={() => remove(row.id, row.title ?? noun)}>
+                      <button className="btn btn-sm bg-red-700 text-white hover:bg-red-800" onClick={() => remove(row.id, row.title ?? noun)}>
                         Delete
                       </button>
                       <button className="btn-quiet text-sm" onClick={() => setConfirmId(null)}>
@@ -164,6 +169,7 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
               );
             })}
           </ul>
+          </div>
         )}
       </div>
     </div>
@@ -245,7 +251,7 @@ function UploadButton({ folder, onDone, label = "Upload" }: { folder: "public" |
           }
         }}
       />
-      <button type="button" className="btn shrink-0 border border-line text-ink hover:bg-paper" onClick={() => input.current?.click()} disabled={pct !== null}>
+      <button type="button" className="btn shrink-0 border border-ink/10 text-ink hover:bg-paper" onClick={() => input.current?.click()} disabled={pct !== null}>
         <Upload className="h-4 w-4" aria-hidden /> {pct !== null ? `${pct}%` : label}
       </button>
       {err && <span className="text-sm text-red-700">{err}</span>}
@@ -261,7 +267,7 @@ function AttachmentsInput({ value, onChange, folder }: { value: Attachment[]; on
       {value.length > 0 && (
         <ul className="space-y-2">
           {value.map((a, i) => (
-            <li key={a.url + i} className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2">
+            <li key={a.url + i} className="flex items-center justify-between gap-3 rounded-lg border border-ink/10 px-3 py-2">
               <span className="flex min-w-0 items-center gap-2 truncate">
                 <Paperclip className="h-4 w-4 shrink-0 text-sea" aria-hidden /> {a.name}
               </span>
@@ -278,7 +284,7 @@ function AttachmentsInput({ value, onChange, folder }: { value: Attachment[]; on
         <input className="field min-w-[12rem] flex-[2]" placeholder="Or paste a link (Google Drive, Dropbox)" value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Link address" />
         <button
           type="button"
-          className="btn border border-line text-ink hover:bg-paper"
+          className="btn border border-ink/10 text-ink hover:bg-paper"
           onClick={() => {
             if (!url.trim()) return;
             onChange([...value, { name: name.trim() || "Download", url: url.trim() }]);

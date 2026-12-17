@@ -1,7 +1,23 @@
 import clsx from "clsx";
-import { useState } from "react";
-import { Link, NavLink, Navigate, Outlet } from "react-router-dom";
-import { Badge, Empty, ErrorNote, Spinner, formatDate, friendlyError } from "../../components/ui";
+import {
+  BookOpen,
+  CalendarDays,
+  ExternalLink,
+  HandHeart,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Menu,
+  MonitorPlay,
+  School,
+  Settings2,
+  Users,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
+import { Lockup } from "../../components/Brand";
+import { Badge, Empty, ErrorNote, Segmented, Spinner, formatDate, friendlyError } from "../../components/ui";
 import { api } from "../../data";
 import { useAuth } from "../../hooks/useAuth";
 import { useCollection, useSettings } from "../../hooks/useData";
@@ -11,47 +27,130 @@ import { ResourceManager } from "./ResourceManager";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+type NavItem = { to: string; label: string; icon: React.ReactNode; end?: boolean; show: boolean; badge?: number };
+
+/** The admin is its own app: sidebar navigation, no public header or footer. */
 export function AdminLayout() {
   const { profile } = useAuth();
+  const { pathname } = useLocation();
+  const [menu, setMenu] = useState(false);
   const content = canEditContent(profile?.role);
-  const links = [
-    { to: "/admin", label: "Overview", end: true, show: content },
-    { to: "/admin/prayers", label: "Prayer requests", show: content },
-    { to: "/admin/services", label: "Services", show: content },
-    { to: "/admin/teachings", label: "Teachings", show: content },
-    { to: "/admin/sunday-school", label: "Sunday School", show: true },
-    { to: "/admin/events", label: "Events", show: content },
-    { to: "/admin/announcements", label: "Announcements", show: content },
-    { to: "/admin/people", label: "People", show: profile?.role === "admin" },
-    { to: "/admin/settings", label: "Settings", show: profile?.role === "admin" },
-  ].filter((l) => l.show);
+  const admin = profile?.role === "admin";
+  const newPrayers = useCollection("prayerRequests", { where: [...usePrayerScope(), ["status", "new"]], enabled: content });
+  useEffect(() => setMenu(false), [pathname]);
+
+  const groups: { title?: string; items: NavItem[] }[] = [
+    { items: [{ to: "/admin", label: "Overview", icon: <LayoutDashboard />, end: true, show: content }] },
+    { title: "Care", items: [{ to: "/admin/prayers", label: "Prayer requests", icon: <HandHeart />, show: content, badge: newPrayers.rows.length }] },
+    {
+      title: "Content",
+      items: [
+        { to: "/admin/services", label: "Services", icon: <MonitorPlay />, show: content },
+        { to: "/admin/teachings", label: "Teachings", icon: <BookOpen />, show: content },
+        { to: "/admin/events", label: "Events", icon: <CalendarDays />, show: content },
+        { to: "/admin/sunday-school", label: "Sunday School", icon: <School />, show: true },
+        { to: "/admin/announcements", label: "Announcements", icon: <Megaphone />, show: content },
+      ],
+    },
+    {
+      title: "Church",
+      items: [
+        { to: "/admin/people", label: "People", icon: <Users />, show: admin },
+        { to: "/admin/settings", label: "Settings", icon: <Settings2 />, show: admin },
+      ],
+    },
+  ];
+
+  const nav = (
+    <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 py-4">
+      {groups.map((g, i) => {
+        const items = g.items.filter((it) => it.show);
+        if (!items.length) return null;
+        return (
+          <div key={i} className={clsx(i > 0 && "mt-6")}>
+            {g.title && <p className="mb-1.5 px-3 text-[13px] font-medium text-muted">{g.title}</p>}
+            <ul className="space-y-0.5">
+              {items.map((it) => (
+                <li key={it.to}>
+                  <NavLink
+                    to={it.to}
+                    end={it.end}
+                    className={({ isActive }) =>
+                      clsx(
+                        "flex h-9 items-center gap-3 rounded-ctl px-3 text-[15px] font-medium transition-colors [&_svg]:h-[18px] [&_svg]:w-[18px]",
+                        isActive ? "bg-ink text-white" : "text-ink/75 hover:bg-ink/5 hover:text-ink",
+                      )
+                    }
+                  >
+                    {it.icon}
+                    <span className="flex-1">{it.label}</span>
+                    {!!it.badge && <span className="rounded-md bg-hibiscus px-1.5 text-[12px] font-bold leading-5 text-white">{it.badge}</span>}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </nav>
+  );
+
+  const initials = (profile?.displayName || profile?.email || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
   return (
-    <div className="wrap grid gap-8 py-10 lg:grid-cols-[14rem_1fr]">
-      <nav aria-label="Admin" className="lg:sticky lg:top-24 lg:self-start">
-        <p className="mb-3 font-display text-xl text-ink">Admin</p>
-        <ul className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:pb-0">
-          {links.map((l) => (
-            <li key={l.to}>
-              <NavLink
-                to={l.to}
-                end={l.end}
-                className={({ isActive }) =>
-                  clsx(
-                    "block whitespace-nowrap rounded-lg px-3 py-2 text-[15px] font-medium",
-                    isActive ? "bg-ink text-white" : "text-ink hover:bg-ink/5",
-                  )
-                }
-              >
-                {l.label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="min-w-0">
-        <Outlet />
+    <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[16rem_1fr]">
+      <aside className="hidden border-r border-ink/10 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+        <div className="flex h-16 items-center justify-between border-b border-ink/10 px-5">
+          <Link to="/" aria-label="Back to the website">
+            <Lockup />
+          </Link>
+        </div>
+        {nav}
+        <div className="border-t border-ink/10 p-3">
+          <div className="flex items-center gap-3 px-2 py-2">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-xs font-bold text-white">{initials}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-ink">{profile?.displayName}</span>
+              <span className="block truncate text-[13px] text-muted">{profile && ROLE_LABELS[profile.role]}</span>
+            </span>
+          </div>
+          <div className="mt-1 grid grid-cols-2 gap-1">
+            <Link to="/" className="btn-quiet justify-start text-sm">
+              <ExternalLink className="h-4 w-4" aria-hidden /> View site
+            </Link>
+            <button onClick={() => api.signOut()} className="btn-quiet justify-start text-sm">
+              <LogOut className="h-4 w-4" aria-hidden /> Sign out
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile top bar */}
+      <div className="sticky top-0 z-30 border-b border-ink/10 bg-white lg:hidden">
+        <div className="flex h-14 items-center justify-between px-4">
+          <Link to="/" aria-label="Back to the website">
+            <Lockup />
+          </Link>
+          <button className="btn-line btn-sm" onClick={() => setMenu((m) => !m)} aria-expanded={menu}>
+            {menu ? <X className="h-4 w-4" aria-hidden /> : <Menu className="h-4 w-4" aria-hidden />} Admin menu
+          </button>
+        </div>
+        {menu && (
+          <div className="border-t border-ink/10">
+            {nav}
+            <div className="flex gap-2 border-t border-ink/10 p-3">
+              <Link to="/" className="btn-line btn-sm flex-1">View site</Link>
+              <button onClick={() => api.signOut()} className="btn-line btn-sm flex-1">Sign out</button>
+            </div>
+          </div>
+        )}
       </div>
+
+      <main className="min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
+        <div className="mx-auto max-w-5xl">
+          <Outlet />
+        </div>
+      </main>
     </div>
   );
 }
@@ -79,7 +178,7 @@ export function AdminHome() {
   ];
   return (
     <div>
-      <h1 className="text-3xl text-ink sm:text-4xl">Good to see you, {profile?.displayName?.split(" ")[0]}</h1>
+      <h1 className="display text-[1.75rem] text-ink sm:text-[2rem]">Good to see you, {profile?.displayName?.split(" ")[0]}</h1>
       <p className="mt-1 text-muted">Here's what needs attention.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(([label, n, to], i) => (
@@ -92,8 +191,8 @@ export function AdminHome() {
       <h2 className="mt-12 text-2xl text-ink">Quick actions</h2>
       <div className="mt-4 flex flex-wrap gap-2">
         <Link to="/admin/services" className="btn-blue">Add Sunday's service</Link>
-        <Link to="/admin/teachings" className="btn border border-line text-ink hover:bg-white">Upload a teaching</Link>
-        <Link to="/admin/sunday-school" className="btn border border-line text-ink hover:bg-white">Post a Sunday School lesson</Link>
+        <Link to="/admin/teachings" className="btn border border-ink/10 text-ink hover:bg-white">Upload a teaching</Link>
+        <Link to="/admin/sunday-school" className="btn border border-ink/10 text-ink hover:bg-white">Post a Sunday School lesson</Link>
       </div>
     </div>
   );
@@ -116,21 +215,17 @@ export function AdminPrayers() {
 
   return (
     <div>
-      <h1 className="text-3xl text-ink sm:text-4xl">Prayer requests</h1>
+      <h1 className="display text-[1.75rem] text-ink sm:text-[2rem]">Prayer requests</h1>
       <p className="mt-1 max-w-prose text-muted">
         Requests marked “pastors only” are visible to the pastor/admin role. Everything else is shared with the ministry team.
       </p>
-      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
-        {(["new", "praying", "answered", ""] as const).map((s) => (
-          <button
-            key={s || "all"}
-            aria-pressed={filter === s}
-            onClick={() => setFilter(s)}
-            className={clsx("rounded-full border px-4 py-1.5 text-[15px] font-semibold", filter === s ? "border-ink bg-ink text-white" : "border-line bg-white text-ink")}
-          >
-            {s ? STATUS_LABEL[s] : "All"} ({s ? rows.filter((r) => r.status === s).length : rows.length})
-          </button>
-        ))}
+      <div className="mt-6">
+        <Segmented
+          label="Filter by status"
+          value={filter}
+          onChange={setFilter}
+          options={(["new", "praying", "answered", ""] as const).map((st) => [st, `${st ? STATUS_LABEL[st] : "All"} (${st ? rows.filter((r) => r.status === st).length : rows.length})`] as [PrayerStatus | "", string])}
+        />
       </div>
       <div className="mt-6 space-y-4">
         {error && <ErrorNote>{friendlyError(error)}</ErrorNote>}
@@ -166,7 +261,7 @@ export function AdminPrayers() {
                     key={s}
                     onClick={() => setStatus(p.id, s)}
                     disabled={p.status === s}
-                    className={clsx("rounded-full border px-3.5 py-1.5 text-sm font-semibold", p.status === s ? "border-blue bg-blue text-white" : "border-line text-ink hover:border-blue")}
+                    className={clsx("h-8 rounded-ctl border px-3 text-sm font-semibold transition-colors", p.status === s ? "border-ink bg-ink text-white" : "border-ink/15 bg-white text-ink hover:border-ink/40")}
                   >
                     {p.status === s ? STATUS_LABEL[s] : `Mark ${STATUS_LABEL[s].toLowerCase()}`}
                   </button>
@@ -317,7 +412,7 @@ export function AdminPeople() {
 
   return (
     <div>
-      <h1 className="text-3xl text-ink sm:text-4xl">People</h1>
+      <h1 className="display text-[1.75rem] text-ink sm:text-[2rem]">People</h1>
       <p className="mt-1 max-w-prose text-muted">Approve new members and choose what each person can do.</p>
       <dl className="mt-5 grid gap-x-6 gap-y-1 text-[15px] sm:grid-cols-2">
         <div><dt className="inline font-semibold">Member:</dt> <dd className="inline text-muted">Sunday School, study material, own prayers.</dd></div>
@@ -331,7 +426,7 @@ export function AdminPeople() {
         {loading ? (
           <Spinner />
         ) : (
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
+          <ul className="panel divide-y divide-ink/10 overflow-hidden">
             {list.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>
@@ -393,7 +488,7 @@ export function AdminSettings() {
       className="space-y-10"
     >
       <div>
-        <h1 className="text-3xl text-ink sm:text-4xl">Settings</h1>
+        <h1 className="display text-[1.75rem] text-ink sm:text-[2rem]">Settings</h1>
         <p className="mt-1 text-muted">Details that change from time to time.</p>
       </div>
 

@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import preaching from "../assets/photos/pastor-preaching.webp";
 import { KIND_LABEL, TeachingRow } from "../components/TeachingRow";
-import { Empty, ErrorNote, PageHeader, Spinner } from "../components/ui";
+import { Empty, ErrorNote, PageHeader, Segmented, Spinner } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
 import { useCollection } from "../hooks/useData";
 import { church } from "../lib/church";
@@ -35,33 +35,30 @@ export default function Teachings() {
         image={preaching}
         imageAlt="Pastor Randolph Barnwell teaching at the podium"
       />
-      <div className="wrap py-12">
-        <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-          <label className="relative">
-            <span className="sr-only">Search teachings</span>
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden />
-            <input className="field pl-11" placeholder="Search by title, series or scripture" value={q} onChange={(e) => setQ(e.target.value)} />
-          </label>
-          <label>
-            <span className="sr-only">Type</span>
-            <select className="field" value={kind} onChange={(e) => setKind(e.target.value as Teaching["kind"] | "")}>
-              <option value="">All types</option>
-              {kinds.map((k) => (
-                <option key={k} value={k}>
-                  {KIND_LABEL[k]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span className="sr-only">Speaker</span>
-            <select className="field" value={speaker} onChange={(e) => setSpeaker(e.target.value)}>
-              <option value="">All speakers</option>
-              {speakers.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
+      <div className="wrap section pt-10">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <Segmented
+            label="Filter by type"
+            value={kind}
+            onChange={setKind}
+            options={[["", "Everything"], ...kinds.map((k) => [k, KIND_LABEL[k]] as [Teaching["kind"], string])]}
+          />
+          <div className="grid gap-3 sm:grid-cols-[1fr_14rem] lg:w-[34rem]">
+            <label className="relative">
+              <span className="sr-only">Search teachings</span>
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden />
+              <input className="field pl-10" placeholder="Search title, series or scripture" value={q} onChange={(e) => setQ(e.target.value)} />
+            </label>
+            <label>
+              <span className="sr-only">Speaker</span>
+              <select className="field" value={speaker} onChange={(e) => setSpeaker(e.target.value)}>
+                <option value="">All speakers</option>
+                {speakers.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
 
         {!member && (
@@ -82,11 +79,16 @@ export default function Teachings() {
               {rows.length ? "Clear the search or pick another speaker." : "Teachings added in Admin will be listed here."}
             </Empty>
           ) : (
-            <div className="divide-y divide-line border-y border-line">
-              {filtered.map((t) => (
-                <TeachingRow key={t.id} t={t} locked={false} />
-              ))}
-            </div>
+            <>
+              <p className="meta mb-2">
+                {filtered.length} {filtered.length === 1 ? "message" : "messages"}
+              </p>
+              <div className="divide-y divide-ink/10 border-y border-ink/10">
+                {filtered.map((t) => (
+                  <TeachingRow key={t.id} t={t} />
+                ))}
+              </div>
+            </>
           )}
         </div>
 

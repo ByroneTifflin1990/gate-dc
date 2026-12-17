@@ -88,7 +88,7 @@ export default function TeachingDetail() {
               <ul className="mt-2 space-y-2">
                 {t.attachments.map((a) => (
                   <li key={a.url}>
-                    <a href={a.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-3 font-semibold text-ink hover:border-blue">
+                    <a href={a.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg border border-ink/10 bg-white px-4 py-3 font-semibold text-ink hover:border-blue">
                       <Download className="h-4 w-4 text-blue" aria-hidden /> {a.name}
                     </a>
                   </li>

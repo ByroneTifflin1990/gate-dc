@@ -47,7 +47,7 @@ export default function Watch() {
         {settings.liveNow && settings.youtubeChannelId && (
           <section className="mb-14">
             <h2 className="section-title">Live now</h2>
-            <div className="relative mt-6 aspect-video overflow-hidden rounded-2xl bg-ink">
+            <div className="relative mt-6 aspect-video overflow-hidden rounded-card bg-ink">
               <iframe className="absolute inset-0 h-full w-full" src={liveEmbed(settings.youtubeChannelId)} title="Live service" allowFullScreen />
             </div>
           </section>

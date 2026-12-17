@@ -7,7 +7,7 @@ import { formatDate } from "./ui";
 export function VideoPlayer({ id, title }: { id: string; title: string }) {
   const [playing, setPlaying] = useState(false);
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-ink">
+    <div className="relative aspect-video w-full overflow-hidden rounded-card bg-ink">
       {playing ? (
         <iframe
           className="absolute inset-0 h-full w-full"

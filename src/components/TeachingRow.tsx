@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { FileText, Headphones, Lock, NotebookPen, PlayCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Teaching } from "../lib/types";
@@ -15,28 +16,46 @@ export function KindIcon({ kind, className = "h-5 w-5" }: { kind: Teaching["kind
   return <Icon className={className} aria-hidden />;
 }
 
-export function TeachingRow({ t, locked }: { t: Teaching; locked: boolean }) {
+/**
+ * A message in a media list: type icon, title, speaker and series, date.
+ * `dark` is for the media band on the home page.
+ */
+export function TeachingRow({ t, locked = false, dark = false, dense = false }: { t: Teaching; locked?: boolean; dark?: boolean; dense?: boolean }) {
   return (
     <Link
       to={locked ? "/account/sign-in" : `/teachings/${t.id}`}
-      className="group grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-1 py-5 sm:grid-cols-[9rem_auto_1fr_auto] sm:items-center"
+      className={clsx(
+        "group grid grid-cols-[2.5rem_1fr] items-center gap-x-4 px-3 transition-colors",
+        dense ? "py-3" : "py-4 sm:grid-cols-[2.5rem_1fr_auto]",
+        dark ? "hover:bg-white/5" : "hover:bg-paper",
+      )}
     >
-      <span className="col-span-2 text-sm text-muted sm:col-span-1 sm:text-[15px]">
-        {formatDate(t.date, { day: "numeric", month: "short", year: "numeric" })}
+      <span
+        className={clsx(
+          "grid h-10 w-10 place-items-center rounded-ctl transition-colors",
+          dark ? "bg-white/10 text-white group-hover:bg-blue" : "bg-blue-soft text-blue group-hover:bg-blue group-hover:text-white",
+        )}
+      >
+        <KindIcon kind={t.kind} className="h-[18px] w-[18px]" />
       </span>
-      <span className="mt-0.5 text-blue sm:mt-0">
-        <KindIcon kind={t.kind} />
-      </span>
-      <span>
-        <span className="block font-display text-xl leading-snug text-ink group-hover:text-blue">{t.title}</span>
-        <span className="text-[15px] text-muted">
+      <span className="min-w-0">
+        <span className={clsx("block truncate font-semibold leading-snug", dense ? "text-[15px]" : "text-[17px]", dark ? "text-white" : "text-ink")}>
+          {t.title}
+        </span>
+        <span className={clsx("mt-0.5 block truncate text-sm", dark ? "text-white/55" : "text-muted")}>
           {t.speaker}
           {t.series ? `, ${t.series}` : ""}
+          {dense && <span className="tabular-nums">{`, ${formatDate(t.date, { day: "numeric", month: "short" })}`}</span>}
         </span>
       </span>
-      {(t.visibility === "members" || locked) && (
-        <span className="col-start-2 inline-flex items-center gap-1 text-sm text-muted sm:col-start-auto">
-          <Lock className="h-4 w-4" aria-hidden /> {locked ? "Sign in to open" : "Members"}
+      {!dense && (
+        <span className="col-start-2 mt-1 flex items-center gap-3 text-sm text-muted sm:col-start-auto sm:mt-0">
+          {(t.visibility === "members" || locked) && (
+            <span className="inline-flex items-center gap-1">
+              <Lock className="h-3.5 w-3.5" aria-hidden /> {locked ? "Sign in" : "Members"}
+            </span>
+          )}
+          <span className="tabular-nums">{formatDate(t.date, { day: "numeric", month: "short", year: "numeric" })}</span>
         </span>
       )}
     </Link>

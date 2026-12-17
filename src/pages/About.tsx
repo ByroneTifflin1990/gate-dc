@@ -15,7 +15,7 @@ export default function About() {
 
       <section className="wrap grid gap-12 py-16 lg:grid-cols-[1fr_1fr] lg:items-center">
         <figure>
-          <img src={pastors} alt="Randolph and Rene Barnwell blowing out the candles on the church's 21st anniversary cake" className="aspect-[4/3] w-full rounded-[2rem] object-cover" />
+          <img src={pastors} alt="Randolph and Rene Barnwell blowing out the candles on the church's 21st anniversary cake" className="aspect-[4/3] w-full rounded-media object-cover" />
           <figcaption className="mt-3 text-[15px] text-muted">Randolph and Rene celebrating 21 years of the church.</figcaption>
         </figure>
         <div className="max-w-prose space-y-5 text-lg">

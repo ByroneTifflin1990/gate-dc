@@ -64,17 +64,6 @@ createRoot(document.getElementById("root")!).render(
             <Route path="members/prayers" element={<Guard allow={anyone}><MyPrayers /></Guard>} />
             <Route path="members/account" element={<Guard allow={anyone}><MyAccount /></Guard>} />
 
-            <Route path="admin" element={<Guard allow={staff}><AdminLayout /></Guard>}>
-              <Route index element={<AdminHome />} />
-              <Route path="prayers" element={<Guard allow={canEditContent}><AdminPrayers /></Guard>} />
-              <Route path="services" element={<Guard allow={canEditContent}><AdminServices /></Guard>} />
-              <Route path="teachings" element={<Guard allow={canEditContent}><AdminTeachings /></Guard>} />
-              <Route path="sunday-school" element={<AdminSundaySchool />} />
-              <Route path="events" element={<Guard allow={canEditContent}><AdminEvents /></Guard>} />
-              <Route path="announcements" element={<Guard allow={canEditContent}><AdminAnnouncements /></Guard>} />
-              <Route path="people" element={<Guard allow={isAdmin}><AdminPeople /></Guard>} />
-              <Route path="settings" element={<Guard allow={isAdmin}><AdminSettings /></Guard>} />
-            </Route>
 
             <Route path="sign-in" element={<Navigate to="/account/sign-in" replace />} />
             <Route
@@ -85,6 +74,17 @@ createRoot(document.getElementById("root")!).render(
                 </div>
               }
             />
+          </Route>
+          <Route path="admin" element={<Guard allow={staff}><AdminLayout /></Guard>}>
+            <Route index element={<AdminHome />} />
+            <Route path="prayers" element={<Guard allow={canEditContent}><AdminPrayers /></Guard>} />
+            <Route path="services" element={<Guard allow={canEditContent}><AdminServices /></Guard>} />
+            <Route path="teachings" element={<Guard allow={canEditContent}><AdminTeachings /></Guard>} />
+            <Route path="sunday-school" element={<AdminSundaySchool />} />
+            <Route path="events" element={<Guard allow={canEditContent}><AdminEvents /></Guard>} />
+            <Route path="announcements" element={<Guard allow={canEditContent}><AdminAnnouncements /></Guard>} />
+            <Route path="people" element={<Guard allow={isAdmin}><AdminPeople /></Guard>} />
+            <Route path="settings" element={<Guard allow={isAdmin}><AdminSettings /></Guard>} />
           </Route>
         </Routes>
       </Router>

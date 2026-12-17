@@ -35,7 +35,7 @@ export default function Visit() {
             </a>
           </Fact>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="overflow-hidden rounded-card border border-ink/10 bg-white">
           <iframe
             title="Map to UKZN Howard College"
             src={`https://maps.google.com/maps?q=${encodeURIComponent(s.mapQuery)}&z=16&output=embed`}
