@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import congregation from "../assets/photos/congregation.webp";
 import fellowship from "../assets/photos/fellowship.webp";
+import pastorsPhoto from "../assets/photos/pastors-21.webp";
 import preaching from "../assets/photos/pastor-preaching.webp";
 import sundaySchool from "../assets/photos/sunday-school.webp";
 import { Aperture } from "../components/Brand";
@@ -187,8 +188,49 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ---------- About ---------- */}
+      <section className="bg-white" aria-labelledby="home-about">
+        <div className="wrap section grid gap-x-14 gap-y-10 lg:grid-cols-12 lg:items-center">
+          <figure className="relative lg:col-span-5">
+            <img
+              src={pastorsPhoto}
+              alt="Pastors Randolph and Rene Barnwell celebrating the church's 21st anniversary"
+              className="aspect-[4/3] w-full rounded-media object-cover"
+              loading="lazy"
+            />
+            <figcaption className="absolute bottom-4 left-4 rounded-ctl bg-white/95 px-3.5 py-2 text-sm shadow-lift">
+              <span className="font-semibold text-ink">Randolph and Rene Barnwell</span>
+              <span className="block text-muted">Planted the church in {church.founded.split(" ")[1]}</span>
+            </figcaption>
+          </figure>
+          <div className="lg:col-span-7">
+            <h2 id="home-about" className="display text-[2.2rem] leading-tight text-ink sm:text-5xl">
+              About Gate DC
+            </h2>
+            <p className="mt-4 max-w-[36rem] text-lg leading-relaxed text-muted">
+              A family-centred church with an apostolic-prophetic emphasis, planted in Durban in {church.founded} and part of the
+              wider Gate Ministries family. God's Word sits at the centre, alongside worship and song.
+            </p>
+            <ul className="mt-8 grid max-w-[36rem] grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+              {church.values.map((v, i) => (
+                <li key={v.name} className={clsx("border-t-[3px] pt-3", ["border-blue", "border-hibiscus", "border-sun", "border-lagoon"][i % 4])}>
+                  <span className="display text-lg text-ink">{v.name}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link to="/about" className="btn-ink">
+                Our story and leadership
+              </Link>
+              <MoreLink to="/visit">Plan your first Sunday</MoreLink>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ---------- Coming up ---------- */}
-      <section className="wrap section">
+      <section className="border-t border-ink/10">
+        <div className="wrap section">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SectionHead title="Coming up" intro="Sundays, house churches and special gatherings." />
@@ -213,6 +255,7 @@ export default function Home() {
               </p>
             )}
           </div>
+        </div>
         </div>
       </section>
 
