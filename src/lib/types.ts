@@ -176,6 +176,7 @@ export interface SiteSettings {
   givingAccountName: string;
   givingAccountNumber: string;
   givingBranchCode: string;
+  givingSwiftCode?: string;
   givingReference: string;
   paypalUrl: string;
 }

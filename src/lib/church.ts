@@ -73,10 +73,12 @@ export const defaultSettings = {
   youtubeChannelId: "UCBpQ9IAukyZlWeSV8EQlKMg",
   liveNow: false,
   noticeBanner: "",
-  givingBank: "ABSA, Bluff branch",
-  givingAccountName: "GATE Ministries Durban Central",
-  givingAccountNumber: "",
-  givingBranchCode: "",
-  givingReference: "Offering/tithe and your name",
+  // As published by the church on its YouTube channel.
+  givingBank: "ABSA, Bluff Hillside Mall",
+  givingAccountName: "Gate Ministries Durban Central",
+  givingAccountNumber: "4064526307",
+  givingBranchCode: "632005",
+  givingSwiftCode: "ABSAZAJJ",
+  givingReference: "Your name",
   paypalUrl: "https://paypal.me/RandolphBarnwell",
 };

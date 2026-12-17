@@ -551,6 +551,7 @@ export function AdminSettings() {
         {text("givingAccountName", "Account name")}
         {text("givingAccountNumber", "Account number", "Leave empty to ask people to call for it.")}
         {text("givingBranchCode", "Branch code")}
+        {text("givingSwiftCode", "Swift code", "For people giving from outside South Africa.")}
         {text("givingReference", "Reference to use")}
         {text("paypalUrl", "PayPal link")}
       </section>

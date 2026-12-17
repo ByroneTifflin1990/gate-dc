@@ -33,9 +33,12 @@ sermons.forEach(([title, speaker, date], i) => {
 batch.set(
   db.doc("settings/site"),
   {
-    givingBank: "ABSA, Bluff branch",
-    givingAccountName: "GATE Ministries Durban Central",
-    givingReference: "Offering/tithe and your name",
+    givingBank: "ABSA, Bluff Hillside Mall",
+    givingAccountName: "Gate Ministries Durban Central",
+    givingAccountNumber: "4064526307",
+    givingBranchCode: "632005",
+    givingSwiftCode: "ABSAZAJJ",
+    givingReference: "Your name",
     paypalUrl: "https://paypal.me/RandolphBarnwell",
   },
   { merge: true },
