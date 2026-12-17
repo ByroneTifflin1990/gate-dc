@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build && cp dist/index.html dist/404.html",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "build:preview": "tsc -b && VITE_ROUTER=memory VITE_BASE=./ vite build --outDir preview-dist"
+    "build:preview": "tsc -b && VITE_ROUTER=memory VITE_BASE=./ vite build --mode preview --outDir preview-dist"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.3.1",
