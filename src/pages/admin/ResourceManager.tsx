@@ -41,7 +41,10 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
   function open(id?: string, values?: Record<string, unknown>) {
     setFormError("");
     setEditing({ id, values: values ?? defaults() });
-    setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+    setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      formRef.current?.querySelector<HTMLElement>("input, select, textarea")?.focus({ preventScroll: true });
+    }, 30);
   }
 
   async function save(e: FormEvent) {
@@ -94,7 +97,7 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
       </div>
 
       {flash && (
-        <p className="mt-5 flex items-center justify-between rounded-lg bg-sea-soft px-4 py-2.5 text-[15px] text-sea" role="status">
+        <p className="anim-pop mt-5 flex items-center justify-between rounded-ctl border border-lagoon/30 bg-lagoon-soft px-4 py-2.5 text-[15px] text-lagoon-deep" role="status">
           {flash}
           <button onClick={() => setFlash("")} aria-label="Dismiss">
             <X className="h-4 w-4" />
@@ -103,7 +106,7 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
       )}
 
       {editing && (
-        <div ref={formRef} className="mt-6 scroll-mt-24">
+        <div ref={formRef} className="anim-drop mt-6 scroll-mt-24">
           <form onSubmit={save} className="panel space-y-5 p-6" noValidate>
             <h2 className="text-2xl text-ink">{editing.id ? `Edit ${noun.toLowerCase()}` : `New ${noun.toLowerCase()}`}</h2>
             <div className="grid gap-5 md:grid-cols-2">

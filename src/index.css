@@ -289,3 +289,68 @@
 .aperture-photo {
   animation-delay: calc(var(--intro-delay, 0s) + 0.25s);
 }
+
+/* Glyph accents lift a touch when their link is hovered. */
+.glyph-accent {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.group:hover .glyph-accent {
+  transform: translateY(-1.5px) scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glyph-accent {
+    transition: none;
+  }
+}
+
+/* ---------- Motion ----------
+   Small and purposeful: things that open grow from where they were opened, a new page settles
+   in, and the hero ring draws once. Nothing loops except the "Happening now" dot. */
+.anim-pop {
+  animation: pop-in 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.anim-drop {
+  animation: drop-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.anim-page {
+  animation: page-in 0.28s ease-out both;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* "Ways in" and story links: the label nudges as the row is hovered. */
+.nudge {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.group:hover .nudge {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-pop,
+  .anim-drop,
+  .anim-page,
+  .nudge {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}

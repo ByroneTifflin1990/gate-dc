@@ -1,4 +1,5 @@
-import { Clock, FileDown, Mail, MapPin, Phone } from "lucide-react";
+import { FileDown } from "lucide-react";
+import { ClockGlyph, MailGlyph, PhoneGlyph, PinGlyph } from "../components/Glyphs";
 import { PageHeader } from "../components/ui";
 import { church } from "../lib/church";
 
@@ -13,23 +14,23 @@ export default function Visit() {
       />
       <div className="wrap grid gap-12 py-12 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-8">
-          <Fact icon={<Clock />} title={`${s.day}s at ${s.time}`}>
+          <Fact icon={<ClockGlyph size={30} accent="sun" />} title={`${s.day}s at ${s.time}`}>
             Worship, teaching from the Word, and time to connect afterwards.
           </Fact>
-          <Fact icon={<MapPin />} title={s.venue}>
+          <Fact icon={<PinGlyph size={30} accent="hibiscus" />} title={s.venue}>
             {s.place}. {s.note}
             <a href={s.directionsPdf} target="_blank" rel="noreferrer" className="link mt-2 flex items-center gap-1.5">
               <FileDown className="h-4 w-4" aria-hidden /> Download directions (PDF)
             </a>
           </Fact>
-          <Fact icon={<Phone />} title="Call us">
+          <Fact icon={<PhoneGlyph size={30} accent="lagoon" />} title="Call us">
             {church.contact.phones.map((p) => (
               <a key={p} className="link mr-4" href={`tel:${p.replace(/\s/g, "")}`}>
                 {p}
               </a>
             ))}
           </Fact>
-          <Fact icon={<Mail />} title="Email">
+          <Fact icon={<MailGlyph size={30} accent="blue" />} title="Email">
             <a className="link" href={`mailto:${church.contact.email}`}>
               {church.contact.email}
             </a>
@@ -68,12 +69,12 @@ export default function Visit() {
 
 function Fact({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-4">
-      <span className="mt-1 h-6 w-6 shrink-0 text-blue [&>svg]:h-6 [&>svg]:w-6" aria-hidden>
+    <div className="flex gap-5 border-t border-ink/10 pt-6 first:border-t-0 first:pt-0">
+      <span className="shrink-0 text-ink" aria-hidden>
         {icon}
       </span>
       <div>
-        <h2 className="text-2xl text-ink">{title}</h2>
+        <h2 className="display text-xl text-ink sm:text-2xl">{title}</h2>
         <div className="mt-1 text-muted">{children}</div>
       </div>
     </div>

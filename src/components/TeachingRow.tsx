@@ -1,5 +1,6 @@
 import clsx from "clsx";
-import { FileText, Headphones, Lock, NotebookPen, PlayCircle } from "lucide-react";
+import { Lock } from "lucide-react";
+import { BookGlyph, ListenGlyph, NotesGlyph, WatchGlyph, type GlyphAccent } from "./Glyphs";
 import { Link } from "react-router-dom";
 import type { Teaching } from "../lib/types";
 import { formatDate } from "./ui";
@@ -11,9 +12,9 @@ export const KIND_LABEL: Record<Teaching["kind"], string> = {
   notes: "Notes",
 };
 
-export function KindIcon({ kind, className = "h-5 w-5" }: { kind: Teaching["kind"]; className?: string }) {
-  const Icon = kind === "audio" ? Headphones : kind === "video" ? PlayCircle : kind === "study" ? NotebookPen : FileText;
-  return <Icon className={className} aria-hidden />;
+export function KindIcon({ kind, size = 20, accent = "blue", className }: { kind: Teaching["kind"]; size?: number; accent?: GlyphAccent; className?: string }) {
+  const Icon = kind === "audio" ? ListenGlyph : kind === "video" ? WatchGlyph : kind === "study" ? BookGlyph : NotesGlyph;
+  return <Icon size={size} accent={accent} className={className} />;
 }
 
 /**
@@ -32,11 +33,11 @@ export function TeachingRow({ t, locked = false, dark = false, dense = false }: 
     >
       <span
         className={clsx(
-          "grid h-10 w-10 place-items-center rounded-ctl transition-colors",
-          dark ? "bg-white/10 text-white group-hover:bg-blue" : "bg-blue-soft text-blue group-hover:bg-blue group-hover:text-white",
+          "grid h-10 w-10 place-items-center rounded-ctl border transition-colors",
+          dark ? "border-white/10 bg-white/5 text-white group-hover:border-white/30" : "border-ink/10 bg-white text-ink group-hover:border-blue/40",
         )}
       >
-        <KindIcon kind={t.kind} className="h-[18px] w-[18px]" />
+        <KindIcon kind={t.kind} size={22} accent={dark ? "sun" : "blue"} />
       </span>
       <span className="min-w-0">
         <span className={clsx("block truncate font-semibold leading-snug", dense ? "text-[15px]" : "text-[17px]", dark ? "text-white" : "text-ink")}>

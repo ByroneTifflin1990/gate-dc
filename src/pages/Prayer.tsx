@@ -1,5 +1,5 @@
-import { CheckCircle2 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { PrayerGlyph } from "../components/Glyphs";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import fellowship from "../assets/photos/fellowship.webp";
 import { ErrorNote, PageHeader, friendlyError } from "../components/ui";
@@ -19,6 +19,10 @@ export default function Prayer() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const doneRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (sent) doneRef.current?.focus();
+  }, [sent]);
 
   useEffect(() => {
     if (profile && !name) setName(profile.displayName);
@@ -66,8 +70,8 @@ export default function Prayer() {
       <div className="wrap grid gap-12 py-12 lg:grid-cols-[1.4fr_1fr]">
         {sent ? (
           <div className="panel p-8">
-            <CheckCircle2 className="h-10 w-10 text-sea" aria-hidden />
-            <h2 className="mt-4 text-3xl text-ink">Your request has been sent</h2>
+            <PrayerGlyph size={48} accent="hibiscus" className="text-ink" />
+            <h2 ref={doneRef} tabIndex={-1} className="mt-4 text-3xl text-ink outline-none">Your request has been sent</h2>
             <p className="mt-2 max-w-prose text-muted">
               The pastors will be praying with you.
               {wantsContact ? " Someone will be in touch on the details you gave." : ""}

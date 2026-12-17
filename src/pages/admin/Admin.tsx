@@ -1,19 +1,16 @@
 import clsx from "clsx";
+import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 import {
-  BookOpen,
-  CalendarDays,
-  ExternalLink,
-  HandHeart,
-  LayoutDashboard,
-  LogOut,
-  Megaphone,
-  Menu,
-  MonitorPlay,
-  School,
-  Settings2,
-  Users,
-  X,
-} from "lucide-react";
+  AnnounceGlyph,
+  BlocksGlyph,
+  BookGlyph,
+  CalendarGlyph,
+  HouseholdGlyph,
+  PeopleGlyph,
+  PrayerGlyph,
+  SlidersGlyph,
+  WatchGlyph,
+} from "../../components/Glyphs";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import { Lockup } from "../../components/Brand";
@@ -40,23 +37,23 @@ export function AdminLayout() {
   useEffect(() => setMenu(false), [pathname]);
 
   const groups: { title?: string; items: NavItem[] }[] = [
-    { items: [{ to: "/admin", label: "Overview", icon: <LayoutDashboard />, end: true, show: content }] },
-    { title: "Care", items: [{ to: "/admin/prayers", label: "Prayer requests", icon: <HandHeart />, show: content, badge: newPrayers.rows.length }] },
+    { items: [{ to: "/admin", label: "Overview", icon: <HouseholdGlyph size={20} accent="blue" />, end: true, show: content }] },
+    { title: "Care", items: [{ to: "/admin/prayers", label: "Prayer requests", icon: <PrayerGlyph size={20} accent="hibiscus" />, show: content, badge: newPrayers.rows.length }] },
     {
       title: "Content",
       items: [
-        { to: "/admin/services", label: "Services", icon: <MonitorPlay />, show: content },
-        { to: "/admin/teachings", label: "Teachings", icon: <BookOpen />, show: content },
-        { to: "/admin/events", label: "Events", icon: <CalendarDays />, show: content },
-        { to: "/admin/sunday-school", label: "Sunday School", icon: <School />, show: true },
-        { to: "/admin/announcements", label: "Announcements", icon: <Megaphone />, show: content },
+        { to: "/admin/services", label: "Services", icon: <WatchGlyph size={20} accent="blue" />, show: content },
+        { to: "/admin/teachings", label: "Teachings", icon: <BookGlyph size={20} accent="blue" />, show: content },
+        { to: "/admin/events", label: "Events", icon: <CalendarGlyph size={20} accent="lagoon" />, show: content },
+        { to: "/admin/sunday-school", label: "Sunday School", icon: <BlocksGlyph size={20} accent="sun" />, show: true },
+        { to: "/admin/announcements", label: "Announcements", icon: <AnnounceGlyph size={20} accent="hibiscus" />, show: content },
       ],
     },
     {
       title: "Church",
       items: [
-        { to: "/admin/people", label: "People", icon: <Users />, show: admin },
-        { to: "/admin/settings", label: "Settings", icon: <Settings2 />, show: admin },
+        { to: "/admin/people", label: "People", icon: <PeopleGlyph size={20} accent="lagoon" />, show: admin },
+        { to: "/admin/settings", label: "Settings", icon: <SlidersGlyph size={20} accent="sun" />, show: admin },
       ],
     },
   ];
@@ -77,7 +74,7 @@ export function AdminLayout() {
                     end={it.end}
                     className={({ isActive }) =>
                       clsx(
-                        "flex h-9 items-center gap-3 rounded-ctl px-3 text-[15px] font-medium transition-colors [&_svg]:h-[18px] [&_svg]:w-[18px]",
+                        "group flex h-10 items-center gap-3 rounded-ctl px-3 text-[15px] font-medium transition-colors",
                         isActive ? "bg-ink text-white" : "text-ink/75 hover:bg-ink/5 hover:text-ink",
                       )
                     }

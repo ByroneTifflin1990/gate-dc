@@ -1,4 +1,5 @@
-import { BookOpen, Download, HandHeart, School } from "lucide-react";
+import { Download } from "lucide-react";
+import { BlocksGlyph, BookGlyph, PrayerGlyph } from "../../components/Glyphs";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import sundaySchoolPhoto from "../../assets/photos/sunday-school.webp";
@@ -7,7 +8,7 @@ import { Badge, Empty, ErrorNote, PageHeader, Segmented, Spinner, formatDate, fr
 import { useAuth } from "../../hooks/useAuth";
 import { useCollection } from "../../hooks/useData";
 import { api, hasFirebase } from "../../data";
-import { TONES, type Tone } from "../../lib/tones";
+import type { Tone } from "../../lib/tones";
 import { CLASS_GROUPS, CONSENT_VERSION, ROLE_LABELS, canEditContent, isMember, wantsEmail, type ClassGroup, type NotifyPrefs, type PrayerStatus } from "../../lib/types";
 
 export function MembersHub() {
@@ -18,7 +19,7 @@ export function MembersHub() {
 
   return (
     <>
-      <PageHeader title={`Welcome, ${first}`} intro={profile ? `Signed in as ${profile.email}. Access: ${ROLE_LABELS[profile.role]}.` : undefined} />
+      <PageHeader title={`Welcome, ${first}`} crumbs={[{ label: "Home", to: "/" }, { label: "Members' area" }]} intro={profile ? `Signed in as ${profile.email}. Access: ${ROLE_LABELS[profile.role]}.` : undefined} />
       <div className="wrap py-12">
         <ConsentPrompt />
         {!member ? (
@@ -34,11 +35,11 @@ export function MembersHub() {
         ) : (
           <>
             <div className="grid gap-5 md:grid-cols-3">
-              <Tile to="/members/sunday-school" icon={<School />} title="Sunday School"
+              <Tile to="/members/sunday-school" icon={<BlocksGlyph size={36} accent="sun" />} title="Sunday School"
         tone="sun" text="Lessons, memory verses and take-home sheets for each class." />
-              <Tile to="/members/study" icon={<BookOpen />} title="Study material"
+              <Tile to="/members/study" icon={<BookGlyph size={36} accent="blue" />} title="Study material"
         tone="blue" text="Study manuals, notes and members' teachings from the pastors." />
-              <Tile to="/members/prayers" icon={<HandHeart />} title="My prayer requests"
+              <Tile to="/members/prayers" icon={<PrayerGlyph size={36} accent="hibiscus" />} title="My prayer requests"
         tone="hibiscus" text="See your requests and when they're marked as answered." />
             </div>
             <p className="mt-6 text-[15px] text-muted">
@@ -66,11 +67,10 @@ export function MembersHub() {
   );
 }
 
-function Tile({ to, icon, title, text, tone }: { to: string; icon: React.ReactNode; title: string; text: string; tone: Tone }) {
-  const t = TONES[tone];
+function Tile({ to, icon, title, text }: { to: string; icon: React.ReactNode; title: string; text: string; tone?: Tone }) {
   return (
     <Link to={to} className="group panel flex flex-col p-6 transition-[border-color,box-shadow] hover:border-ink/20 hover:shadow-lift">
-      <span className={`grid h-11 w-11 place-items-center rounded-ctl ${t.solid} ${t.on} [&>svg]:h-5 [&>svg]:w-5`} aria-hidden>
+      <span className="text-ink" aria-hidden>
         {icon}
       </span>
       <h2 className="mt-5 text-xl text-ink">{title}</h2>
@@ -88,6 +88,7 @@ export function SundaySchool() {
     <>
       <PageHeader
         title="Sunday School"
+        crumbs={[{ label: "Home", to: "/" }, { label: "Members' area", to: "/members" }, { label: "Sunday School" }]}
         tone="sun"
         intro="What your children are learning, what to bring, and how to keep the conversation going at home."
         image={sundaySchoolPhoto}
@@ -148,7 +149,7 @@ export function Study() {
   const { rows, loading, error } = useCollection("teachings", { where: [["visibility", "members"]] });
   return (
     <>
-      <PageHeader title="Study material" tone="blue" intro="Study manuals, notes and teachings shared with the household." />
+      <PageHeader title="Study material" crumbs={[{ label: "Home", to: "/" }, { label: "Members' area", to: "/members" }, { label: "Study material" }]} tone="blue" intro="Study manuals, notes and teachings shared with the household." />
       <div className="wrap py-12">
         {error && <ErrorNote>{error}</ErrorNote>}
         {loading ? (
@@ -180,7 +181,7 @@ export function MyPrayers() {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   return (
     <>
-      <PageHeader title="My prayer requests" tone="hibiscus" intro="Requests you've sent while signed in." />
+      <PageHeader title="My prayer requests" crumbs={[{ label: "Home", to: "/" }, { label: "Members' area", to: "/members" }, { label: "My prayer requests" }]} tone="hibiscus" intro="Requests you've sent while signed in." />
       <div className="wrap py-12">
         <Link to="/prayer" className="btn-blue">Send a new request</Link>
         <div className="mt-8 space-y-4">
@@ -290,7 +291,7 @@ export function MyAccount() {
 
   return (
     <>
-      <PageHeader title="My account" intro="Your details, the emails you get from us, and your data." />
+      <PageHeader title="My account" crumbs={[{ label: "Home", to: "/" }, { label: "Members' area", to: "/members" }, { label: "My account" }]} intro="Your details, the emails you get from us, and your data." />
       <div className="wrap grid gap-10 py-12 lg:grid-cols-[1.4fr_1fr]">
         <form onSubmit={save} className="panel space-y-6 p-6 sm:p-8">
           <div className="grid gap-5 sm:grid-cols-2">

@@ -70,6 +70,13 @@ function AuthForm({ mode }: { mode: "sign-in" | "join" }) {
         <div className="w-full max-w-md rounded-card bg-white p-6 sm:p-8">
           <GateMark className="h-11 w-11 text-blue" />
           <h1 className="mt-4 text-3xl text-ink">{mode === "join" ? "Join the members' area" : "Member sign-in"}</h1>
+          {loc.state && (loc.state as { from?: string }).from && (
+            <p className="mt-3 rounded-ctl border border-sun/40 bg-sun-soft px-3.5 py-2.5 text-[15px] text-sun-deep">
+              {(loc.state as { from: string }).from.includes("sunday-school")
+                ? "Sunday School is for church families. Sign in, or create an account for a pastor to approve."
+                : "That page is for members. Sign in to continue."}
+            </p>
+          )}
           <p className="mt-2 text-muted">
             {mode === "join"
               ? "Create an account for Sunday School, study material and following your prayer requests. A pastor approves new accounts."

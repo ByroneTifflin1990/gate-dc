@@ -1,6 +1,8 @@
 import clsx from "clsx";
-import { CalendarPlus, Lock, MapPin } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Lock } from "lucide-react";
+import { CalendarGlyph, PinGlyph } from "../components/Glyphs";
+import { useCallback, useRef, useState } from "react";
+import { useDismiss } from "../hooks/useDismiss";
 import { Link } from "react-router-dom";
 import { Empty, ErrorNote, PageHeader, Segmented, Spinner } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
@@ -128,7 +130,7 @@ export function AgendaRow({ e, compact }: { e: ChurchEvent; compact?: boolean })
         </p>
         <h3 className="mt-1.5 text-xl leading-snug text-ink">{e.title}</h3>
         <p className="mt-1 flex items-start gap-1.5 text-[15px] text-muted">
-          <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {e.location}
+          <PinGlyph size={18} accent="lagoon" className="mt-px shrink-0 text-ink/70" /> {e.location}
         </p>
         {!compact && e.description && <p className="mt-3 max-w-prose whitespace-pre-line text-[15px] leading-relaxed text-ink/75">{e.description}</p>}
       </div>
@@ -142,18 +144,15 @@ export function AgendaRow({ e, compact }: { e: ChurchEvent; compact?: boolean })
 function AddToCalendar({ e }: { e: ChurchEvent }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const close = (ev: MouseEvent) => ref.current && !ref.current.contains(ev.target as Node) && setOpen(false);
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
+  const btn = useRef<HTMLButtonElement>(null);
+  useDismiss(open, useCallback(() => setOpen(false), []), ref, btn);
   return (
     <div className="relative" ref={ref}>
-      <button className="btn-line btn-sm" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu">
-        <CalendarPlus className="h-4 w-4" aria-hidden /> Add to calendar
+      <button ref={btn} className="btn-line btn-sm group" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu">
+        <CalendarGlyph size={18} accent="lagoon" /> Add to calendar
       </button>
       {open && (
-        <div role="menu" className="absolute left-0 z-10 mt-2 w-52 overflow-hidden rounded-card border border-ink/10 bg-white py-1.5 shadow-lift sm:left-auto sm:right-0">
+        <div role="menu" className="anim-pop absolute left-0 z-10 mt-2 w-52 origin-top overflow-hidden rounded-card border border-ink/10 bg-white py-1.5 shadow-lift sm:left-auto sm:right-0">
           <a role="menuitem" href={googleCalendarUrl(e)} target="_blank" rel="noreferrer" className="block px-3.5 py-2 text-[15px] hover:bg-paper" onClick={() => setOpen(false)}>
             Google Calendar
           </a>

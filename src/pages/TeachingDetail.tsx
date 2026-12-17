@@ -52,7 +52,7 @@ export default function TeachingDetail() {
           </Link>
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <Badge tone="blue">
-              <KindIcon kind={t.kind} className="h-4 w-4" /> {KIND_LABEL[t.kind]}
+              <KindIcon kind={t.kind} size={16} /> {KIND_LABEL[t.kind]}
             </Badge>
             {t.visibility === "members" && <Badge tone="blue">Members</Badge>}
           </div>

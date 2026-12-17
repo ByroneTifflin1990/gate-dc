@@ -1,6 +1,8 @@
 import clsx from "clsx";
-import { LayoutDashboard, LogOut, Menu, Settings2, UserRound, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { LogOut, Menu, X } from "lucide-react";
+import { HouseholdGlyph, PeopleGlyph, SlidersGlyph } from "./Glyphs";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useDismiss } from "../hooks/useDismiss";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { api, hasFirebase } from "../data";
 import { resetDemo } from "../data/demoBackend";
@@ -32,6 +34,13 @@ export function Layout() {
     setOpen(false);
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -113,7 +122,9 @@ export function Layout() {
       </header>
 
       <main id="main" className="flex-1">
-        <Outlet />
+        <div key={pathname} className="anim-page">
+          <Outlet />
+        </div>
       </main>
 
       <Footer />
@@ -126,13 +137,10 @@ function AccountControl() {
   const { profile } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
+  useDismiss(open, useCallback(() => setOpen(false), []), ref, btn);
 
   if (!profile)
     return (
@@ -152,6 +160,7 @@ function AccountControl() {
   return (
     <div className="relative" ref={ref}>
       <button
+        ref={btn}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -161,16 +170,16 @@ function AccountControl() {
         {profile.displayName.split(" ")[0] || "Account"}
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-11 w-56 overflow-hidden rounded-card border border-ink/10 bg-white py-1.5 shadow-lift">
-          <MenuLink to="/members" icon={<UserRound className="h-4 w-4" />}>
+        <div role="menu" className="anim-pop absolute right-0 top-11 w-56 origin-top-right overflow-hidden rounded-card border border-ink/10 bg-white py-1.5 shadow-lift">
+          <MenuLink to="/members" icon={<PeopleGlyph size={18} accent="lagoon" />}>
             Members' area
           </MenuLink>
           {staff && (
-            <MenuLink to="/admin" icon={<LayoutDashboard className="h-4 w-4" />}>
+            <MenuLink to="/admin" icon={<HouseholdGlyph size={18} accent="blue" />}>
               Admin
             </MenuLink>
           )}
-          <MenuLink to="/members/account" icon={<Settings2 className="h-4 w-4" />}>
+          <MenuLink to="/members/account" icon={<SlidersGlyph size={18} accent="sun" />}>
             My account
           </MenuLink>
           <div className="my-1.5 h-px bg-ink/10" />
@@ -185,8 +194,8 @@ function AccountControl() {
 
 function MenuLink({ to, icon, children }: { to: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <Link role="menuitem" to={to} className="flex items-center gap-2.5 px-3.5 py-2 text-[15px] text-ink hover:bg-paper">
-      <span aria-hidden className="text-muted">
+    <Link role="menuitem" to={to} className="group flex items-center gap-2.5 px-3.5 py-2 text-[15px] text-ink hover:bg-paper">
+      <span aria-hidden className="text-ink">
         {icon}
       </span>
       {children}
@@ -198,7 +207,7 @@ function MobileNav() {
   const { profile } = useAuth();
   const staff = canEditContent(profile?.role) || canEditSundaySchool(profile?.role);
   return (
-    <nav id="mobile-nav" className="border-t border-ink/10 bg-white lg:hidden" aria-label="Main">
+    <nav id="mobile-nav" className="anim-drop border-t border-ink/10 bg-white lg:hidden" aria-label="Main">
       <div className="wrap py-4">
         <ul className="divide-y divide-ink/5">
           {[...NAV, { to: "/visit", label: "Plan a visit" }].map((n) => (

@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { CalendarDays, HandHeart, HeartHandshake, MapPin, PlayCircle, School } from "lucide-react";
+import { BlocksGlyph, CalendarGlyph, GiveGlyph, PinGlyph, PrayerGlyph, WatchGlyph } from "../components/Glyphs";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import congregation from "../assets/photos/congregation.webp";
@@ -14,7 +14,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useCollection, useSettings } from "../hooks/useData";
 import { church } from "../lib/church";
 import { TONES, type Tone } from "../lib/tones";
-import { isMember } from "../lib/types";
+import { canEditContent, isMember } from "../lib/types";
 import { liveEmbed, youtubeId } from "../lib/youtube";
 import { AgendaRow, useUpcomingEvents } from "./Events";
 
@@ -36,6 +36,7 @@ export default function Home() {
   const { profile } = useAuth();
   const { settings } = useSettings();
   const member = isMember(profile?.role);
+  const staff = canEditContent(profile?.role);
   const services = useCollection("services");
   const teachings = useCollection("teachings", { where: member ? [] : [["visibility", "public"]] });
   const announcements = useCollection("announcements");
@@ -65,7 +66,7 @@ export default function Home() {
                 Plan your first visit
               </Link>
               <Link to="/watch" className="btn-line h-12 px-6 text-base">
-                <PlayCircle className="h-5 w-5" aria-hidden /> Watch online
+                <WatchGlyph size={20} /> Watch online
               </Link>
             </div>
           </div>
@@ -98,9 +99,7 @@ export default function Home() {
             </Fact>
             <Fact label={live ? "Streaming now" : "Can't make it in person?"}>
               <Link to="/watch" className="group inline-flex items-center gap-3">
-                <span className={clsx("grid h-10 w-10 place-items-center rounded-full text-white transition-transform group-hover:scale-105", live ? "bg-hibiscus" : "bg-blue")}>
-                  <PlayCircle className="h-5 w-5" aria-hidden />
-                </span>
+                <WatchGlyph size={36} accent={live ? "hibiscus" : "blue"} className="shrink-0 text-ink" />
                 <span>
                   <span className="display block text-xl text-ink">{live ? "Join the live stream" : "Watch the latest service"}</span>
                 </span>
@@ -125,10 +124,10 @@ export default function Home() {
       {/* ---------- Ways in ---------- */}
       <section className="border-y border-ink/10 bg-paper">
         <div className="mx-auto grid max-w-site grid-cols-2 gap-px bg-ink/10 lg:grid-cols-4">
-          <WayIn to="/prayer" tone="hibiscus" icon={<HandHeart />} title="Ask for prayer" text="Pastors only, or the prayer team too" />
-          <WayIn to="/members/sunday-school" tone="sun" icon={<School />} title="Sunday School" text="Lessons and notices for parents" />
-          <WayIn to="/events" tone="lagoon" icon={<CalendarDays />} title="Events" text="What's coming up" />
-          <WayIn to="/give" tone="blue" icon={<HeartHandshake />} title="Give" text="Tithes and offerings" />
+          <WayIn to="/prayer" icon={<PrayerGlyph size={34} accent="hibiscus" />} title="Ask for prayer" text="Pastors only, or the prayer team too" />
+          <WayIn to="/members/sunday-school" icon={<BlocksGlyph size={34} accent="sun" />} title="Sunday School" text={member ? "This week's lessons and notices" : "For parents, after signing in"} />
+          <WayIn to="/events" icon={<CalendarGlyph size={34} accent="lagoon" />} title="Events" text="What's on, with calendar links" />
+          <WayIn to="/give" icon={<GiveGlyph size={34} accent="blue" />} title="Give" text="Tithes and offerings by EFT" />
         </div>
       </section>
 
@@ -155,11 +154,15 @@ export default function Home() {
                 <div className="relative grid aspect-video place-items-center overflow-hidden rounded-media bg-ink-2">
                   <img src={congregation} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
                   <div className="relative px-6 text-center">
-                    <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/10 text-white backdrop-blur">
-                      <PlayCircle className="h-7 w-7" aria-hidden />
-                    </span>
+                    <WatchGlyph size={52} accent="sun" className="mx-auto text-white" />
                     <p className="display mt-4 text-xl text-white">Recorded services appear here</p>
-                    <p className="mx-auto mt-1 max-w-sm text-[15px] text-white/65">The team adds each Sunday's YouTube link in Admin.</p>
+                    {staff ? (
+                      <Link to="/admin/services" className="btn mt-5 bg-white text-ink hover:bg-white/90">
+                        Add this Sunday's service
+                      </Link>
+                    ) : (
+                      <p className="mx-auto mt-1 max-w-sm text-[15px] text-white/65">Each Sunday's service is added here after the gathering.</p>
+                    )}
                   </div>
                 </div>
               )}
@@ -190,7 +193,17 @@ export default function Home() {
             {events.rows.length > 0 ? (
               events.rows.slice(0, 3).map((e) => <AgendaRow key={e.id} e={e} compact />)
             ) : (
-              <p className="border-t border-ink/10 py-6 text-muted">{events.loading ? "Loading events" : "New events appear here as they're planned."}</p>
+              <p className="border-t border-ink/10 py-6 text-muted">
+                {events.loading ? "Loading events" : "New events appear here as they're planned."}
+                {!events.loading && staff && (
+                  <>
+                    {" "}
+                    <Link to="/admin/events" className="link">
+                      Add an event
+                    </Link>
+                  </>
+                )}
+              </p>
             )}
           </div>
         </div>
@@ -220,7 +233,7 @@ export default function Home() {
           <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-lagoon/30 bg-lagoon/30 sm:grid-cols-3 lg:col-span-7">
             {church.houseChurches.areas.map((a) => (
               <li key={a} className="flex min-h-[6.5rem] flex-col justify-between bg-white p-5">
-                <MapPin className="h-5 w-5 text-lagoon-deep" aria-hidden />
+                <PinGlyph size={24} accent="lagoon" className="text-ink" />
                 <span className="display text-lg leading-tight text-ink">{a}</span>
               </li>
             ))}
@@ -240,18 +253,12 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function WayIn({ to, tone, icon, title, text }: { to: string; tone: Tone; icon: ReactNode; title: string; text: string }) {
-  const t = TONES[tone];
+function WayIn({ to, icon, title, text }: { to: string; icon: ReactNode; title: string; text: string }) {
   return (
-    <Link
-      to={to}
-      className="group flex items-center gap-4 bg-paper px-5 py-6 transition-colors hover:bg-white sm:px-8"
-    >
-      <span className={clsx("grid h-11 w-11 shrink-0 place-items-center rounded-ctl transition-transform group-hover:-translate-y-0.5 [&>svg]:h-5 [&>svg]:w-5", t.solid, t.on)} aria-hidden>
-        {icon}
-      </span>
-      <span className="min-w-0">
-        <span className="block font-semibold text-ink">{title}</span>
+    <Link to={to} className="group flex items-center gap-4 bg-paper px-5 py-6 text-ink transition-colors hover:bg-white sm:px-8">
+      <span className="shrink-0">{icon}</span>
+      <span className="nudge min-w-0">
+        <span className="block font-semibold">{title}</span>
         <span className="hidden text-sm text-muted sm:block">{text}</span>
       </span>
     </Link>
