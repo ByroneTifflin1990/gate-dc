@@ -30,6 +30,7 @@ export default function Teachings() {
     <>
       <PageHeader
         title="Teachings"
+        tone="blue"
         intro="Sunday messages, teaching series and study material. Members can also open study manuals and notes after signing in."
         image={preaching}
         imageAlt="Pastor Randolph Barnwell teaching at the podium"

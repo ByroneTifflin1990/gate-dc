@@ -92,7 +92,7 @@ export function Aperture({ src = photo, alt }: { src?: string; alt: string }) {
           <circle className="aperture-ring" pathLength={1000} r="338" fill="none" stroke="currentColor" strokeWidth="72" transform="rotate(32)" />
         </g>
         {DASHES.map((_, i) => (
-          <g key={i} mask={`url(#${id}-d${i})`}>
+          <g key={i} mask={`url(#${id}-d${i})`} className={["text-sun", "text-hibiscus", "text-lagoon"][i]}>
             <circle className="aperture-line" style={{ animationDelay: `calc(var(--intro-delay, 0s) + ${1.35 + i * 0.14}s)` }} r="338" fill="none" stroke="currentColor" strokeWidth="72" />
           </g>
         ))}

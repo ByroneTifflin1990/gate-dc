@@ -8,6 +8,16 @@ import { useCollection } from "../hooks/useData";
 import { dayParts, downloadIcs, googleCalendarUrl, isUpcoming, whenText } from "../lib/calendar";
 import { church } from "../lib/church";
 import { EVENT_CATEGORIES, isMember, type ChurchEvent, type EventCategory } from "../lib/types";
+import { TONES, type Tone } from "../lib/tones";
+
+const CATEGORY_TONE: Record<EventCategory, Tone> = {
+  service: "blue",
+  "house-church": "lagoon",
+  conference: "hibiscus",
+  youth: "sun",
+  "sunday-school": "sun",
+  other: "ink",
+};
 
 const byStart = (a: ChurchEvent, b: ChurchEvent) => a.start.localeCompare(b.start);
 
@@ -39,6 +49,7 @@ export default function Events() {
     <>
       <PageHeader
         title="Events"
+        tone="lagoon"
         intro={`What's coming up at Gate DC. Sundays are at ${church.service.time}, and house churches meet ${church.houseChurches.rhythm.toLowerCase().replace("wednesday", "Wednesday")}.`}
       />
       <div className="wrap py-12">
@@ -97,15 +108,16 @@ export default function Events() {
 
 export function EventCard({ e, compact }: { e: ChurchEvent; compact?: boolean }) {
   const d = dayParts(e);
+  const t = TONES[CATEGORY_TONE[e.category]];
   return (
     <article className={clsx("panel grid grid-cols-[auto_1fr] gap-5 p-5 sm:p-6", !compact && "sm:grid-cols-[auto_1fr_auto] sm:items-center")}>
-      <div className="grid h-[4.5rem] w-[4.5rem] place-content-center rounded-full bg-blue text-center text-white" aria-hidden>
+      <div className={`grid h-[4.5rem] w-[4.5rem] place-content-center rounded-full text-center ${t.solid} ${t.on}`} aria-hidden>
         <span className="font-display text-2xl leading-none">{d.day}</span>
         <span className="mt-0.5 text-[14px] font-medium opacity-85">{d.month}</span>
       </div>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="muted">{EVENT_CATEGORIES[e.category]}</Badge>
+          <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${t.chip}`}>{EVENT_CATEGORIES[e.category]}</span>
           {e.visibility === "members" && (
             <Badge tone="blue">
               <Lock className="h-3.5 w-3.5" aria-hidden /> Members

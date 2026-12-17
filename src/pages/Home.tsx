@@ -14,6 +14,7 @@ import { useCollection, useSettings } from "../hooks/useData";
 import { church } from "../lib/church";
 import { isMember } from "../lib/types";
 import { liveEmbed, youtubeId } from "../lib/youtube";
+import { TONES, type Tone } from "../lib/tones";
 
 export default function Home() {
   const { profile } = useAuth();
@@ -52,17 +53,17 @@ export default function Home() {
         </div>
 
         {/* This Sunday */}
-        <div className="wrap">
-          <div className="grid gap-y-5 border-t border-ink/80 py-6 sm:grid-cols-[1fr_1.4fr_auto] sm:gap-x-10">
+        <div className="bg-sun">
+          <div className="wrap grid gap-y-5 py-6 sm:grid-cols-[1fr_1.4fr_auto] sm:gap-x-10">
             <div>
-              <p className="text-sm text-muted">Sunday service</p>
+              <p className="text-sm text-ink/70">Sunday service</p>
               <p className="text-xl font-display tracking-tight">Every Sunday, {church.service.time}</p>
             </div>
             <div>
-              <p className="text-sm text-muted">Where</p>
+              <p className="text-sm text-ink/70">Where</p>
               <p className="text-xl font-display tracking-tight">{church.service.venue}, UKZN Howard College</p>
             </div>
-            <a href={church.service.directionsPdf} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 self-center font-semibold text-blue hover:text-blue-deep">
+            <a href={church.service.directionsPdf} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 self-center rounded-full bg-ink px-4 py-2 font-semibold text-white hover:bg-ink-2">
               <MapPin className="h-5 w-5" aria-hidden /> Directions (PDF)
             </a>
           </div>
@@ -70,11 +71,11 @@ export default function Home() {
       </section>
 
       {pinned.length > 0 && (
-        <section className="wrap pb-6">
+        <section className="wrap pt-10">
           <div className="grid gap-4 md:grid-cols-2">
             {pinned.map((a) => (
-              <article key={a.id} className="rounded-2xl bg-sea-glass/60 px-6 py-5">
-                <p className="text-sm text-sea">{formatDate(a.date)}</p>
+              <article key={a.id} className="rounded-2xl border-l-4 border-hibiscus bg-hibiscus-soft px-6 py-5">
+                <p className="text-sm text-hibiscus-deep">{formatDate(a.date)}</p>
                 <h2 className="mt-1 text-2xl text-ink">{a.title}</h2>
                 <p className="mt-1.5 text-ink/75">{a.body}</p>
               </article>
@@ -127,6 +128,7 @@ export default function Home() {
         <div className="mt-10 grid gap-5 lg:grid-cols-2 lg:grid-rows-2">
           <Feature
             big
+            tone="hibiscus"
             img={fellowship}
             alt="The church family praying together at their tables"
             title="Ask for prayer"
@@ -135,6 +137,7 @@ export default function Home() {
             action="Send a prayer request"
           />
           <Feature
+            tone="blue"
             img={preaching}
             alt="Pastor Randolph teaching from the pulpit"
             title="Teachings and study"
@@ -143,6 +146,7 @@ export default function Home() {
             action="Browse teachings"
           />
           <Feature
+            tone="sun"
             img={sundaySchool}
             alt="Sunday School children performing a song with actions"
             title="Sunday School for parents"
@@ -191,21 +195,21 @@ export default function Home() {
       </section>
 
       {/* House churches */}
-      <section className="bg-blue text-white">
+      <section className="bg-lagoon text-ink">
         <div className="wrap grid gap-12 py-16 sm:py-20 lg:grid-cols-[1fr_1.2fr]">
           <div>
             <h2 className="text-4xl sm:text-5xl">Midweek, in each other's homes</h2>
-            <p className="mt-5 max-w-md text-lg text-white/85">
+            <p className="mt-5 max-w-md text-lg text-ink/80">
               House churches meet {church.houseChurches.rhythm.replace("Every", "every")}. It's the easiest way to get to know
               the family. {church.houseChurches.note}
             </p>
-            <Link to="/visit#house-churches" className="btn mt-7 bg-white text-blue hover:bg-blue-soft">
+            <Link to="/visit#house-churches" className="btn-ink mt-7">
               Find a house church
             </Link>
           </div>
           <ul className="grid grid-cols-2 gap-x-8 gap-y-6 self-center sm:grid-cols-3">
             {church.houseChurches.areas.map((a) => (
-              <li key={a} className="border-t border-white/40 pt-3 text-xl font-display tracking-tight sm:text-2xl">
+              <li key={a} className="border-t-2 border-ink/25 pt-3 text-xl font-display tracking-tight sm:text-2xl">
                 {a}
               </li>
             ))}
@@ -224,6 +228,7 @@ function Feature({
   to,
   action,
   big,
+  tone,
 }: {
   img: string;
   alt: string;
@@ -232,18 +237,21 @@ function Feature({
   to: string;
   action: string;
   big?: boolean;
+  tone: Tone;
 }) {
+  const t = TONES[tone];
   return (
     <Link
       to={to}
-      className={`group relative flex min-h-[18rem] flex-col justify-end overflow-hidden rounded-[1.75rem] bg-ink p-6 text-white sm:p-8 ${big ? "lg:row-span-2 lg:min-h-[34rem]" : ""}`}
+      className={`group flex flex-col overflow-hidden rounded-[1.75rem] ${t.solid} ${t.on} ${big ? "lg:row-span-2" : ""}`}
     >
-      <img src={img} alt={alt} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" loading="lazy" />
-      <span className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/40 to-transparent" aria-hidden />
-      <span className="relative">
+      <span className={`relative block overflow-hidden ${big ? "aspect-[4/3] lg:aspect-auto lg:flex-1" : "aspect-[16/9]"}`}>
+        <img src={img} alt={alt} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy" />
+      </span>
+      <span className="block p-6 sm:p-7">
         <span className={`block font-display tracking-tight ${big ? "text-4xl" : "text-3xl"}`}>{title}</span>
-        <span className="mt-2 block max-w-md text-white/80">{text}</span>
-        <span className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-ink group-hover:bg-blue group-hover:text-white">
+        <span className="mt-2 block max-w-md opacity-85">{text}</span>
+        <span className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-[15px] font-semibold text-ink transition-colors group-hover:bg-ink group-hover:text-white">
           {action}
         </span>
       </span>

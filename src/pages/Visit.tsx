@@ -8,6 +8,7 @@ export default function Visit() {
     <>
       <PageHeader
         title="Plan your Sunday"
+        tone="sun"
         intro="You're welcome just as you are. Here's where to find us and what to expect."
       />
       <div className="wrap grid gap-12 py-12 lg:grid-cols-[1fr_1.2fr]">
@@ -45,7 +46,7 @@ export default function Visit() {
         </div>
       </div>
 
-      <section id="house-churches" className="scroll-mt-20 border-t border-line bg-white">
+      <section id="house-churches" className="scroll-mt-20 bg-lagoon-soft">
         <div className="wrap py-14 sm:py-16">
           <h2 className="section-title">House churches</h2>
           <p className="mt-3 max-w-prose text-muted">
@@ -54,7 +55,7 @@ export default function Visit() {
           </p>
           <ul className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {church.houseChurches.areas.map((a) => (
-              <li key={a} className="border-t-2 border-blue pt-3 font-display text-2xl text-ink">
+              <li key={a} className="border-t-4 border-lagoon pt-3 font-display text-2xl text-ink">
                 {a}
               </li>
             ))}

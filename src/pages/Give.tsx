@@ -18,10 +18,11 @@ export default function Give() {
     <>
       <PageHeader
         title="Give"
+        tone="lagoon"
         intro="Giving is how we partner together in the work God has given this house. Thank you for sowing into it."
       />
       <div className="wrap grid gap-12 py-12 lg:grid-cols-[1.2fr_1fr]">
-        <section className="panel p-6 sm:p-8">
+        <section className="panel border-t-4 border-lagoon p-6 sm:p-8">
           <h2 className="text-3xl text-ink">Tithes and offerings by EFT</h2>
           <dl className="mt-6 divide-y divide-line">
             {rows.map(([k, v]) => (

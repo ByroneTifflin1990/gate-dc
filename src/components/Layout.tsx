@@ -157,6 +157,12 @@ function Footer() {
   const { profile } = useAuth();
   return (
     <footer className="bg-ink text-white/75">
+      <div className="grid h-2 grid-cols-[3fr_1fr_1fr_1fr]" aria-hidden>
+        <span className="bg-blue" />
+        <span className="bg-sun" />
+        <span className="bg-hibiscus" />
+        <span className="bg-lagoon" />
+      </div>
       <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <div className="flex items-center gap-3 text-white">

@@ -82,8 +82,8 @@ export function AdminHome() {
       <h1 className="text-3xl text-ink sm:text-4xl">Good to see you, {profile?.displayName?.split(" ")[0]}</h1>
       <p className="mt-1 text-muted">Here's what needs attention.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map(([label, n, to]) => (
-          <Link key={label} to={to} className="panel p-5 hover:border-blue">
+        {stats.map(([label, n, to], i) => (
+          <Link key={label} to={to} className={`panel border-t-4 p-5 transition-shadow hover:shadow-lg ${["border-hibiscus", "border-sun", "border-blue", "border-lagoon"][i % 4]}`}>
             <p className="font-display text-4xl text-ink">{n}</p>
             <p className="mt-1 text-muted">{label}</p>
           </Link>

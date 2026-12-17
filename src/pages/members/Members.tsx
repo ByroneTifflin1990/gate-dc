@@ -8,6 +8,7 @@ import { Badge, Empty, ErrorNote, PageHeader, Spinner, formatDate, friendlyError
 import { useAuth } from "../../hooks/useAuth";
 import { useCollection } from "../../hooks/useData";
 import { api, hasFirebase } from "../../data";
+import { TONES, type Tone } from "../../lib/tones";
 import { CLASS_GROUPS, CONSENT_VERSION, ROLE_LABELS, canEditContent, isMember, wantsEmail, type ClassGroup, type NotifyPrefs, type PrayerStatus } from "../../lib/types";
 
 export function MembersHub() {
@@ -34,9 +35,12 @@ export function MembersHub() {
         ) : (
           <>
             <div className="grid gap-5 md:grid-cols-3">
-              <Tile to="/members/sunday-school" icon={<School />} title="Sunday School" text="Lessons, memory verses and take-home sheets for each class." />
-              <Tile to="/members/study" icon={<BookOpen />} title="Study material" text="Study manuals, notes and members' teachings from the pastors." />
-              <Tile to="/members/prayers" icon={<HandHeart />} title="My prayer requests" text="See your requests and when they're marked as answered." />
+              <Tile to="/members/sunday-school" icon={<School />} title="Sunday School"
+        tone="sun" text="Lessons, memory verses and take-home sheets for each class." />
+              <Tile to="/members/study" icon={<BookOpen />} title="Study material"
+        tone="blue" text="Study manuals, notes and members' teachings from the pastors." />
+              <Tile to="/members/prayers" icon={<HandHeart />} title="My prayer requests"
+        tone="hibiscus" text="See your requests and when they're marked as answered." />
             </div>
             <p className="mt-6 text-[15px] text-muted">
               Choose which emails you get, or update your details, in{" "}
@@ -47,7 +51,7 @@ export function MembersHub() {
                 <h2 className="section-title">Notices for parents</h2>
                 <div className="mt-6 grid gap-6 md:grid-cols-2">
                   {notices.rows.slice(0, 4).map((n) => (
-                    <article key={n.id} className="border-l-2 border-blue pl-5">
+                    <article key={n.id} className="rounded-r-xl border-l-4 border-sun bg-sun-soft py-3 pl-5 pr-4">
                       <p className="text-sm text-muted">{formatDate(n.date)}, {CLASS_GROUPS[n.classGroup]}</p>
                       <h3 className="mt-1 text-xl text-ink">{n.title}</h3>
                       {n.body && <p className="mt-1 text-muted">{n.body}</p>}
@@ -63,10 +67,11 @@ export function MembersHub() {
   );
 }
 
-function Tile({ to, icon, title, text }: { to: string; icon: React.ReactNode; title: string; text: string }) {
+function Tile({ to, icon, title, text, tone }: { to: string; icon: React.ReactNode; title: string; text: string; tone: Tone }) {
+  const t = TONES[tone];
   return (
-    <Link to={to} className="group panel block p-6 transition-colors hover:border-blue">
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-blue-soft text-blue [&>svg]:h-6 [&>svg]:w-6" aria-hidden>
+    <Link to={to} className={`group panel block overflow-hidden border-t-4 p-6 transition-shadow hover:shadow-lg ${t.border}`}>
+      <span className={`grid h-12 w-12 place-items-center rounded-full ${t.solid} ${t.on} [&>svg]:h-6 [&>svg]:w-6`} aria-hidden>
         {icon}
       </span>
       <h2 className="mt-4 text-2xl text-ink group-hover:text-blue">{title}</h2>
@@ -84,6 +89,7 @@ export function SundaySchool() {
     <>
       <PageHeader
         title="Sunday School"
+        tone="sun"
         intro="What your children are learning, what to bring, and how to keep the conversation going at home."
         image={sundaySchoolPhoto}
         imageAlt="Sunday School children singing with actions"
@@ -114,7 +120,7 @@ export function SundaySchool() {
             filtered.map((item) => (
               <article key={item.id} className="panel p-6">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={item.kind === "notice" ? "blue" : item.kind === "lesson" ? "sea" : "muted"}>
+                  <Badge tone={item.kind === "notice" ? "hibiscus" : item.kind === "lesson" ? "sun" : "lagoon"}>
                     {item.kind === "lesson" ? "Lesson" : item.kind === "notice" ? "Notice" : "Resource"}
                   </Badge>
                   <span className="text-sm text-muted">
@@ -152,7 +158,7 @@ export function Study() {
   const { rows, loading, error } = useCollection("teachings", { where: [["visibility", "members"]] });
   return (
     <>
-      <PageHeader title="Study material" intro="Study manuals, notes and teachings shared with the household." />
+      <PageHeader title="Study material" tone="blue" intro="Study manuals, notes and teachings shared with the household." />
       <div className="wrap py-12">
         {error && <ErrorNote>{error}</ErrorNote>}
         {loading ? (
@@ -184,7 +190,7 @@ export function MyPrayers() {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   return (
     <>
-      <PageHeader title="My prayer requests" intro="Requests you've sent while signed in." />
+      <PageHeader title="My prayer requests" tone="hibiscus" intro="Requests you've sent while signed in." />
       <div className="wrap py-12">
         <Link to="/prayer" className="btn-blue">Send a new request</Link>
         <div className="mt-8 space-y-4">

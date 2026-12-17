@@ -10,6 +10,10 @@ export default {
         ink: { DEFAULT: "#0C1A24", 2: "#1B2C38" },
         blue: { DEFAULT: "#2B3BD8", deep: "#1F2BA8", soft: "#E4E7FD", light: "#9AA4FF" },
         sea: { DEFAULT: "#1E6B5C", glass: "#CFE5DD", soft: "#E6F2EE" },
+        // Area colours: prayer, Sunday School / welcome, community / events.
+        hibiscus: { DEFAULT: "#C8325F", deep: "#A3204C", soft: "#FCE3EC" },
+        sun: { DEFAULT: "#FFB81C", deep: "#7A4E00", soft: "#FFF1CC" },
+        lagoon: { DEFAULT: "#0E9F94", deep: "#08665F", soft: "#D6F2EE" },
         text: "#0C1A24",
         muted: "#55626C",
         line: "#D6DDDA",

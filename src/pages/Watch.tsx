@@ -38,6 +38,7 @@ export default function Watch() {
     <>
       <PageHeader
         title="Watch a service"
+        tone="blue"
         intro={`Missed a Sunday, or joining from further away? Watch Gate DC services here. We meet live on Sundays at ${church.service.time}.`}
         image={congregation}
         imageAlt="The congregation listening during a Sunday service"

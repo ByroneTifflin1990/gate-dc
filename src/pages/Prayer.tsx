@@ -58,6 +58,7 @@ export default function Prayer() {
     <>
       <PageHeader
         title="Ask for prayer"
+        tone="hibiscus"
         intro="Whatever you're carrying, you don't have to carry it alone. Your request goes to the pastors, and only goes further if you say so."
         image={fellowship}
         imageAlt="The church family praying together"
@@ -136,7 +137,7 @@ export default function Prayer() {
                 </div>
               )}
             </div>
-            <label className="flex items-start gap-2.5 rounded-xl bg-paper p-4 text-[15px]">
+            <label className="flex items-start gap-2.5 rounded-xl bg-hibiscus-soft p-4 text-[15px]">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#2B3BD8]" />
               <span>
                 I agree that Gate DC may keep this request and share it only as I chose above, as set out in the{" "}

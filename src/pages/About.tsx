@@ -9,6 +9,7 @@ export default function About() {
     <>
       <PageHeader
         title="About Gate DC"
+        tone="blue"
         intro={`${church.name} is a family-centred church with an apostolic-prophetic emphasis, planted in Durban in ${church.founded}.`}
       />
 
@@ -56,8 +57,8 @@ export default function About() {
       <section className="wrap py-16">
         <h2 className="section-title">What we stand on</h2>
         <dl className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {church.values.map((v) => (
-            <div key={v.name} className="border-t-2 border-ink pt-4">
+          {church.values.map((v, i) => (
+            <div key={v.name} className={`border-t-4 pt-4 ${["border-blue", "border-hibiscus", "border-sun", "border-lagoon"][i % 4]}`}>
               <dt className="text-2xl font-display tracking-tight text-ink">{v.name}</dt>
               <dd className="mt-2 text-muted">{v.text}</dd>
             </div>
@@ -65,19 +66,19 @@ export default function About() {
         </dl>
       </section>
 
-      <section className="border-t border-line bg-white">
+      <section className="bg-sun-soft">
         <div className="wrap grid gap-12 py-16 lg:grid-cols-[auto_1fr] lg:items-start">
-          <img src={randolph} alt="Pastor Randolph Barnwell" className="aspect-square w-56 rounded-full object-cover object-top sm:w-64" />
+          <img src={randolph} alt="Pastor Randolph Barnwell" className="aspect-square w-56 rounded-full object-cover object-top ring-8 ring-sun sm:w-64" />
           <div>
             <h2 className="section-title">Leadership</h2>
             <article className="mt-6">
               <h3 className="text-2xl text-ink">{pastor.name}</h3>
-              <p className="text-blue">{pastor.role}</p>
+              <p className="text-sun-deep">{pastor.role}</p>
               <p className="mt-3 max-w-prose text-muted">{pastor.bio}</p>
             </article>
             <article className="mt-8">
               <h3 className="text-2xl text-ink">{rene.name}</h3>
-              <p className="text-blue">{rene.role}</p>
+              <p className="text-sun-deep">{rene.role}</p>
               <p className="mt-3 max-w-prose text-muted">{rene.bio}</p>
             </article>
           </div>

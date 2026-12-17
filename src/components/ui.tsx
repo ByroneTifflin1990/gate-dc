@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { TONES, type Tone } from "../lib/tones";
 import { GateMark, RingArc } from "./Brand";
 
 export function PageHeader({
@@ -8,17 +9,20 @@ export function PageHeader({
   intro,
   image,
   imageAlt = "",
+  tone = "ink",
   children,
 }: {
   title: string;
   intro?: ReactNode;
   image?: string;
   imageAlt?: string;
+  tone?: Tone;
   children?: ReactNode;
 }) {
+  const t = TONES[tone];
   return (
-    <header className="relative overflow-hidden border-b border-line">
-      <RingArc className="pointer-events-none absolute -top-16 right-[-6rem] hidden h-[30rem] w-[30rem] text-blue/10 md:block xl:right-[2%]" />
+    <header className={clsx("relative overflow-hidden border-b border-line", t.soft)}>
+      <RingArc className={clsx("pointer-events-none absolute -top-16 right-[-6rem] hidden h-[30rem] w-[30rem] md:block xl:right-[2%]", t.arc)} />
       <div className={clsx("wrap relative grid items-end gap-10 pb-12 pt-14 sm:pb-14 sm:pt-20", image && "lg:grid-cols-[1.3fr_1fr]")}>
         <div>
           <h1 className="max-w-3xl text-[2.75rem] text-ink sm:text-6xl">{title}</h1>
@@ -26,7 +30,10 @@ export function PageHeader({
           {children}
         </div>
         {image && (
-          <img src={image} alt={imageAlt} className="aspect-[4/3] w-full rounded-[2rem] object-cover lg:aspect-[5/4]" />
+          <div className="relative">
+            <span className={clsx("absolute -bottom-3 -right-3 h-full w-full rounded-[2rem]", t.solid)} aria-hidden />
+            <img src={image} alt={imageAlt} className="relative aspect-[4/3] w-full rounded-[2rem] object-cover lg:aspect-[5/4]" />
+          </div>
         )}
       </div>
     </header>
@@ -56,7 +63,7 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   return <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[15px] text-red-800">{children}</p>;
 }
 
-export function Badge({ children, tone = "ink" }: { children: ReactNode; tone?: "ink" | "blue" | "sea" | "muted" }) {
+export function Badge({ children, tone = "ink" }: { children: ReactNode; tone?: "ink" | "blue" | "sea" | "muted" | "hibiscus" | "sun" | "lagoon" }) {
   return (
     <span
       className={clsx(
@@ -65,6 +72,9 @@ export function Badge({ children, tone = "ink" }: { children: ReactNode; tone?: 
         tone === "blue" && "bg-blue-soft text-blue-deep",
         tone === "sea" && "bg-sea-glass text-sea",
         tone === "muted" && "bg-line/60 text-muted",
+        tone === "hibiscus" && TONES.hibiscus.chip,
+        tone === "sun" && TONES.sun.chip,
+        tone === "lagoon" && TONES.lagoon.chip,
       )}
     >
       {children}
