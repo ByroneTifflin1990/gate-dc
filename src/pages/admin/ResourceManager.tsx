@@ -21,6 +21,9 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
   fields,
   defaults,
   summary,
+  emptyText,
+  emptyTitle,
+  extra,
 }: {
   col: K;
   title: string;
@@ -29,6 +32,10 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
   fields: Field[];
   defaults: () => Record<string, unknown>;
   summary: (row: Row<K>) => ReactNode;
+  emptyText?: string;
+  emptyTitle?: string;
+  /** Rendered under the list; gets a way to open the form with values filled in. */
+  extra?: (startWith: (values: Record<string, unknown>) => void, rows: Row<K>[]) => ReactNode;
 }) {
   const { rows, loading, error, reload } = useCollection(col);
   const [editing, setEditing] = useState<{ id?: string; values: Record<string, unknown> } | null>(null);
@@ -132,7 +139,7 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
         {loading ? (
           <Spinner />
         ) : rows.length === 0 ? (
-          <Empty title={`No ${noun.toLowerCase()}s yet`}>Choose “New {noun.toLowerCase()}” to add the first one.</Empty>
+          <Empty title={emptyTitle ?? `No ${noun.toLowerCase()}s yet`}>{emptyText ?? `Choose “New ${noun.toLowerCase()}” to add the first one.`}</Empty>
         ) : (
           <div className="panel overflow-hidden">
           <div className="hidden grid-cols-[1fr_auto] border-b border-ink/10 bg-paper px-5 py-2.5 text-[13px] font-medium text-muted sm:grid">
@@ -175,6 +182,7 @@ export function ResourceManager<K extends Exclude<CollectionName, "users" | "pra
           </div>
         )}
       </div>
+      {extra?.((values) => open(undefined, { ...defaults(), ...values }), rows)}
     </div>
   );
 }

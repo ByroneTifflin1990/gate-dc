@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Pick up new services from YouTube (times are UTC; SAST is UTC+2):
+    # Sunday 16:00 and 21:00, then every morning at 06:00.
+    - cron: "0 14,19 * * 0"
+    - cron: "0 4 * * *"
 
 permissions:
   contents: read
@@ -24,6 +29,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Adds services uploaded since the last commit; the saved list in the repo is the fallback.
+      - name: Sync services from YouTube
+        run: node scripts/sync-youtube.mjs
       - run: npm run build
         env:
           # "/" once a custom domain (e.g. gatedc.co.za) is set; otherwise "/<repo-name>/".

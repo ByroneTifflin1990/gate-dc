@@ -69,7 +69,8 @@ export const church = {
 };
 
 export const defaultSettings = {
-  youtubeChannelId: "",
+  // Gate Ministries Durban Central on YouTube (@GateMinistriesDurbanCentral)
+  youtubeChannelId: "UCBpQ9IAukyZlWeSV8EQlKMg",
   liveNow: false,
   noticeBanner: "",
   givingBank: "ABSA, Bluff branch",

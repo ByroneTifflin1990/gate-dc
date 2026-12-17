@@ -1,38 +1,36 @@
-import { useEffect, useMemo, useState } from "react";
+import clsx from "clsx";
+import { ExternalLink } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import congregation from "../assets/photos/congregation.webp";
-import { VideoPlayer, VideoTile } from "../components/Video";
+import { type PlayerHandle, VideoPlayer, VideoTile } from "../components/Video";
 import { Empty, PageHeader, Spinner, formatDate } from "../components/ui";
-import { useCollection, useSettings } from "../hooks/useData";
+import { useSettings } from "../hooks/useData";
 import { church } from "../lib/church";
-import { fetchChannelUploads, liveEmbed, youtubeId, type ChannelVideo } from "../lib/youtube";
-
-interface Item {
-  id: string;
-  title: string;
-  date: string;
-  speaker?: string;
-}
+import { chapterGroups, clock, runtime, useServices } from "../lib/services";
+import type { ServiceVideo } from "../lib/types";
+import { liveEmbed } from "../lib/youtube";
 
 export default function Watch() {
   const { settings } = useSettings();
-  const services = useCollection("services");
-  const [channel, setChannel] = useState<ChannelVideo[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
+  const { rows, latest, loading } = useServices();
+  const [params, setParams] = useSearchParams();
+  const feature = useRef<HTMLElement>(null);
+  const player = useRef<PlayerHandle>(null);
 
-  useEffect(() => {
-    if (settings.youtubeChannelId) fetchChannelUploads(settings.youtubeChannelId).then(setChannel).catch(() => {});
-  }, [settings.youtubeChannelId]);
+  const current = rows.find((r) => r.id === params.get("v")) ?? latest;
 
-  // Services the team added by hand come first; channel uploads fill in the rest.
-  const items = useMemo<Item[]>(() => {
-    const manual = services.rows
-      .map((s) => ({ id: youtubeId(s.youtubeUrl) ?? "", title: s.title, date: s.date, speaker: s.speaker }))
-      .filter((s) => s.id);
-    const seen = new Set(manual.map((m) => m.id));
-    return [...manual, ...channel.filter((c) => !seen.has(c.id))].sort((a, b) => b.date.localeCompare(a.date));
-  }, [services.rows, channel]);
+  const choose = (id: string) => {
+    setParams({ v: id }, { replace: true });
+    const top = feature.current ? feature.current.getBoundingClientRect().top + window.scrollY - 96 : 0;
+    window.scrollTo({ top, behavior: "smooth" });
+  };
 
-  const current = items.find((i) => i.id === selected) ?? items[0];
+  const playFrom = (seconds: number) => {
+    player.current?.seek(seconds);
+    // On narrow screens the chapters sit below the player; bring it back into view.
+    if (window.innerWidth < 1024) choose(current!.id);
+  };
 
   return (
     <>
@@ -53,37 +51,42 @@ export default function Watch() {
           </section>
         )}
 
-        {services.loading ? (
+        {loading ? (
           <Spinner />
         ) : !current ? (
-          <Empty title="No services added yet">
-            The team can add Sunday services in Admin by pasting a YouTube link, or by adding the church's YouTube channel in
-            Settings.
-          </Empty>
+          <Empty title="No services yet">Services from the church's YouTube channel appear here after each Sunday.</Empty>
         ) : (
           <>
-            <section className="grid gap-8 lg:grid-cols-[2fr_1fr] lg:items-end">
-              <VideoPlayer key={current.id} id={current.id} title={current.title} />
-              <div>
-                <p className="text-muted">{formatDate(current.date)}</p>
-                <h2 className="mt-1 text-3xl text-ink sm:text-4xl">{current.title}</h2>
-                {current.speaker && <p className="mt-2 text-lg text-muted">{current.speaker}</p>}
+            <section ref={feature} aria-labelledby="service-title" key={current.id} className="anim-page">
+              <ServiceHeading s={current} />
+              <div className="mt-8 grid gap-10 lg:grid-cols-12">
+                <div className="lg:col-span-8">
+                  <VideoPlayer ref={player} key={current.id} id={current.id} title={current.title} className="rounded-media" />
+                  {current.summary.length > 0 && <Notes paragraphs={current.summary} />}
+                </div>
+                {current.chapters.length > 0 && (
+                  <aside className="lg:col-span-4" aria-label="Chapters">
+                    <Chapters s={current} onPick={playFrom} />
+                  </aside>
+                )}
               </div>
             </section>
 
-            {items.length > 1 && (
-              <section className="mt-16">
-                <h2 className="section-title">Earlier services</h2>
+            {rows.length > 1 && (
+              <section className="mt-20 border-t border-ink/10 pt-12">
+                <h2 className="section-title">More services</h2>
                 <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map((i) => (
+                  {rows.map((r) => (
                     <VideoTile
-                      key={i.id}
-                      {...i}
-                      active={i.id === current.id}
-                      onSelect={() => {
-                        setSelected(i.id);
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
+                      key={r.id}
+                      id={r.id}
+                      title={r.title}
+                      series={r.series}
+                      date={r.date}
+                      speaker={r.speaker}
+                      duration={r.durationSec ? clock(r.durationSec) : undefined}
+                      active={r.id === current.id}
+                      onSelect={() => choose(r.id)}
                     />
                   ))}
                 </div>
@@ -93,5 +96,88 @@ export default function Watch() {
         )}
       </div>
     </>
+  );
+}
+
+function ServiceHeading({ s }: { s: ServiceVideo }) {
+  const meta = [formatDate(s.date), s.speaker, runtime(s.durationSec)].filter(Boolean).join(", ");
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+      <div className="max-w-3xl">
+        {s.series && <p className="font-medium text-blue">{s.series}</p>}
+        <h2 id="service-title" className="display mt-1 text-3xl leading-tight text-ink sm:text-[2.6rem]">
+          {s.title}
+        </h2>
+        <p className="mt-3 text-muted">{meta}</p>
+      </div>
+      <a href={`https://www.youtube.com/watch?v=${s.id}`} target="_blank" rel="noreferrer" className="btn-line btn-sm">
+        Watch on YouTube <ExternalLink className="h-4 w-4" aria-hidden />
+      </a>
+    </div>
+  );
+}
+
+/** Message notes from the YouTube description. Long notes open on request. */
+function Notes({ paragraphs }: { paragraphs: string[] }) {
+  const [open, setOpen] = useState(false);
+  const long = paragraphs.join(" ").length > 520;
+  const shown = open || !long ? paragraphs : paragraphs.slice(0, 1);
+  return (
+    <div className="mt-10 max-w-[40rem]">
+      <h3 className="text-lg font-semibold text-ink">About this message</h3>
+      <div className="mt-3 space-y-4 text-[17px] leading-relaxed text-ink/80">
+        {shown.map((p, i) => (
+          <p key={i} className={i > 0 && open ? "anim-drop" : undefined}>
+            {p}
+          </p>
+        ))}
+      </div>
+      {long && (
+        <button onClick={() => setOpen((o) => !o)} className="mt-3 font-semibold text-blue hover:text-blue-deep" aria-expanded={open}>
+          {open ? "Show less" : "Read the full notes"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** The sermon outline. Each line jumps the player to that moment. */
+function Chapters({ s, onPick }: { s: ServiceVideo; onPick: (seconds: number) => void }) {
+  const groups = useMemo(() => chapterGroups(s.chapters), [s.chapters]);
+  const [picked, setPicked] = useState<number | null>(null);
+  useEffect(() => setPicked(null), [s.id]);
+  return (
+    <div className="rounded-card border border-ink/10 bg-white lg:sticky lg:top-24">
+      <div className="border-b border-ink/10 px-5 py-4">
+        <h3 className="font-semibold text-ink">In this message</h3>
+        <p className="text-sm text-muted">Pick a point to play from there.</p>
+      </div>
+      <ol className="max-h-[32rem] overflow-y-auto overscroll-contain px-2 py-2">
+        {groups.map((g, gi) => (
+          <li key={gi} className={gi > 0 ? "mt-1 border-t border-ink/5 pt-1" : undefined}>
+            {g.part !== undefined && <p className="px-3 pb-0.5 pt-2.5 text-xs font-semibold text-muted">Part {g.part}</p>}
+            <ol>
+              {g.items.map((c) => (
+                <li key={c.at}>
+                  <button
+                    onClick={() => {
+                      setPicked(c.at);
+                      onPick(c.at);
+                    }}
+                    className={clsx(
+                      "group flex w-full gap-3 rounded-ctl px-3 py-2 text-left text-[15px] leading-snug transition-colors",
+                      picked === c.at ? "bg-blue-soft text-ink" : "text-ink/80 hover:bg-paper",
+                    )}
+                  >
+                    <span className="w-14 shrink-0 font-medium tabular-nums text-blue">{clock(c.at)}</span>
+                    <span className="group-hover:text-ink">{c.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

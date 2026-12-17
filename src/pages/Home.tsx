@@ -15,7 +15,8 @@ import { useCollection, useSettings } from "../hooks/useData";
 import { church } from "../lib/church";
 import { TONES, type Tone } from "../lib/tones";
 import { canEditContent, isMember } from "../lib/types";
-import { liveEmbed, youtubeId } from "../lib/youtube";
+import { useServices } from "../lib/services";
+import { liveEmbed } from "../lib/youtube";
 import { AgendaRow, useUpcomingEvents } from "./Events";
 
 /** The next Sunday gathering in Durban time, with a friendly "when". */
@@ -37,13 +38,12 @@ export default function Home() {
   const { settings } = useSettings();
   const member = isMember(profile?.role);
   const staff = canEditContent(profile?.role);
-  const services = useCollection("services");
+  const services = useServices();
   const teachings = useCollection("teachings", { where: member ? [] : [["visibility", "public"]] });
   const announcements = useCollection("announcements");
   const events = useUpcomingEvents();
 
-  const latest = services.rows.find((s) => s.featured) ?? services.rows[0];
-  const latestId = latest ? youtubeId(latest.youtubeUrl) : null;
+  const latest = services.latest;
   const pinned = announcements.rows.filter((a) => a.pinned).slice(0, 2);
   const next = nextSunday();
   const live = settings.liveNow && !!settings.youtubeChannelId;
@@ -141,14 +141,21 @@ export default function Home() {
                 <div className="relative aspect-video overflow-hidden rounded-media bg-ink-2">
                   <iframe className="absolute inset-0 h-full w-full" src={liveEmbed(settings.youtubeChannelId)} title="Live service" allowFullScreen />
                 </div>
-              ) : latestId && latest ? (
+              ) : latest ? (
                 <>
-                  <VideoPlayer id={latestId} title={latest.title} />
-                  <p className="mt-4 text-sm text-white/55">
-                    {formatDate(latest.date)}
-                    {latest.speaker ? `, ${latest.speaker}` : ""}
-                  </p>
-                  <p className="display mt-1 text-2xl text-white">{latest.title}</p>
+                  <VideoPlayer id={latest.id} title={latest.title} className="rounded-media" />
+                  <div className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                    <div>
+                      <p className="text-sm text-white/55">
+                        {[latest.series, formatDate(latest.date), latest.speaker].filter(Boolean).join(", ")}
+                      </p>
+                      <p className="display mt-1.5 text-2xl leading-snug text-white sm:text-[1.7rem]">{latest.title}</p>
+                    </div>
+                    <MoreLink dark to={`/watch?v=${latest.id}`}>
+                      {latest.chapters.length ? "Notes and chapters" : "More services"}
+                    </MoreLink>
+                  </div>
+                  {latest.summary[0] && <p className="mt-3 line-clamp-3 max-w-[42rem] text-[15px] leading-relaxed text-white/70">{latest.summary[0]}</p>}
                 </>
               ) : (
                 <div className="relative grid aspect-video place-items-center overflow-hidden rounded-media bg-ink-2">

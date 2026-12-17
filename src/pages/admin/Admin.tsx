@@ -1,5 +1,8 @@
 import clsx from "clsx";
-import { ExternalLink, LogOut, Menu, X } from "lucide-react";
+import channelServices from "../../data/channel-services.json";
+import { thumb, youtubeId } from "../../lib/youtube";
+import { useServices } from "../../lib/services";
+import { ExternalLink, LogOut, Menu, Pencil, X } from "lucide-react";
 import {
   AnnounceGlyph,
   BlocksGlyph,
@@ -18,7 +21,7 @@ import { Badge, Empty, ErrorNote, Segmented, Spinner, formatDate, friendlyError 
 import { api } from "../../data";
 import { useAuth } from "../../hooks/useAuth";
 import { useCollection, useSettings } from "../../hooks/useData";
-import { CLASS_GROUPS, EVENT_CATEGORIES, ROLE_LABELS, canEditContent, type PrayerStatus, type Role, type SiteSettings } from "../../lib/types";
+import { CLASS_GROUPS, EVENT_CATEGORIES, ROLE_LABELS, canEditContent, type PrayerStatus, type Role, type ServiceVideo, type SiteSettings } from "../../lib/types";
 import { KIND_LABEL } from "../../components/TeachingRow";
 import { ResourceManager } from "./ResourceManager";
 
@@ -165,13 +168,13 @@ export function AdminHome() {
   const prayers = useCollection("prayerRequests", { where: [...scope, ["status", "new"]], enabled: content });
   const users = useCollection("users", { where: [["role", "pending"]], enabled: profile?.role === "admin" });
   const teachings = useCollection("teachings", { enabled: content });
-  const services = useCollection("services", { enabled: content });
+  const services = useServices();
   if (!content) return <Navigate to="sunday-school" replace />;
   const stats: [string, number, string][] = [
     ["New prayer requests", prayers.rows.length, "/admin/prayers"],
     ...(profile?.role === "admin" ? ([["Accounts to approve", users.rows.length, "/admin/people"]] as [string, number, string][]) : []),
     ["Teachings", teachings.rows.length, "/admin/teachings"],
-    ["Services", services.rows.length, "/admin/services"],
+    ["Services on the site", services.rows.length, "/admin/services"],
   ];
   return (
     <div>
@@ -187,8 +190,7 @@ export function AdminHome() {
       </div>
       <h2 className="mt-12 text-2xl text-ink">Quick actions</h2>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link to="/admin/services" className="btn-blue">Add Sunday's service</Link>
-        <Link to="/admin/teachings" className="btn border border-ink/10 text-ink hover:bg-white">Upload a teaching</Link>
+        <Link to="/admin/teachings" className="btn-blue">Upload a teaching</Link>
         <Link to="/admin/sunday-school" className="btn border border-ink/10 text-ink hover:bg-white">Post a Sunday School lesson</Link>
       </div>
     </div>
@@ -278,17 +280,57 @@ export function AdminServices() {
       col="services"
       title="Services"
       noun="Service"
-      intro="Paste the YouTube link for each Sunday. The newest one (or the one marked featured) plays on the home page."
-      defaults={() => ({ title: "Sunday service", youtubeUrl: "", date: today(), speaker: "", featured: false })}
+      intro="Sunday services come in from the church's YouTube channel by themselves, with their notes and chapters, usually within a few hours of the edited upload. Add one here to feature it, fix its title or notes, or include a video from another channel."
+      defaults={() => ({ title: "", youtubeUrl: "", date: today(), speaker: "Randolph Barnwell", series: "", summary: "", featured: false })}
       fields={[
+        { name: "youtubeUrl", label: "YouTube link", type: "url", required: true, hint: "Any YouTube link works, including youtu.be and live links. For a channel video, what you fill in below replaces what came from YouTube." },
         { name: "title", label: "Title", type: "text", required: true },
+        { name: "series", label: "Series", type: "text", hint: "For example: The Season of Unrestraint, Part 16" },
         { name: "date", label: "Date", type: "date", required: true },
-        { name: "youtubeUrl", label: "YouTube link", type: "url", required: true, hint: "Any YouTube link works, including youtu.be and live links." },
         { name: "speaker", label: "Speaker", type: "text" },
+        { name: "summary", label: "Message notes", type: "textarea", hint: "Leave empty to keep the notes from YouTube. Leave a blank line between paragraphs." },
         { name: "featured", label: "Feature on the home page", type: "checkbox" },
       ]}
       summary={(s) => `${formatDate(s.date)}${s.speaker ? `, ${s.speaker}` : ""}${s.featured ? ", featured" : ""}`}
+      emptyTitle="No edits yet"
+      emptyText="The services below came in from YouTube by themselves. Choose “Edit or feature” on one to change it."
+      extra={(startWith, edited) => <FromYouTube startWith={startWith} edited={edited.map((e) => youtubeId(e.youtubeUrl))} />}
     />
+  );
+}
+
+/** Services the channel sync brought in. Editing one creates an override the site uses instead. */
+function FromYouTube({ startWith, edited }: { startWith: (v: Record<string, unknown>) => void; edited: (string | null)[] }) {
+  const synced = channelServices as ServiceVideo[];
+  return (
+    <section className="mt-12">
+      <h2 className="text-xl text-ink">From YouTube</h2>
+      <p className="mt-1 max-w-2xl text-[15px] text-muted">
+        The latest services from the church's channel, with notes and chapters taken from each video's description. Live-stream copies and Shorts are left out.
+      </p>
+      <ul className="panel mt-5 divide-y divide-ink/10 overflow-hidden">
+        {synced.map((v) => (
+          <li key={v.id} className="flex flex-wrap items-center gap-4 px-5 py-3.5">
+            <img src={thumb(v.id)} alt="" className="hidden aspect-video w-28 shrink-0 rounded-md object-cover sm:block" loading="lazy" />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-ink">{v.title}</p>
+              <p className="meta mt-0.5">
+                {[v.series, formatDate(v.date), `${v.chapters.length} chapters`].filter(Boolean).join(", ")}
+                {edited.includes(v.id) && <span className="ml-2 font-medium text-blue">Edited above</span>}
+              </p>
+            </div>
+            <button
+              className="btn-quiet text-sm"
+              onClick={() =>
+                startWith({ youtubeUrl: `https://www.youtube.com/watch?v=${v.id}`, title: v.title, series: v.series ?? "", date: v.date, speaker: v.speaker ?? "", summary: v.summary.join("\n\n") })
+              }
+            >
+              <Pencil className="h-4 w-4" aria-hidden /> Edit or feature
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

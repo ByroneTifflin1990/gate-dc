@@ -68,8 +68,31 @@ export interface Service {
   youtubeUrl: string;
   date: string;
   speaker?: string;
+  series?: string;
+  /** Message notes. Paragraphs are separated by a blank line. */
+  summary?: string;
   featured?: boolean;
   createdAt: number;
+}
+
+export interface Chapter {
+  at: number;
+  part?: number;
+  label: string;
+}
+
+/** A service as the site shows it: from the YouTube channel sync, or added by the team in Admin. */
+export interface ServiceVideo {
+  /** YouTube video id */
+  id: string;
+  title: string;
+  date: string;
+  series?: string;
+  speaker?: string;
+  durationSec?: number;
+  summary: string[];
+  chapters: Chapter[];
+  featured?: boolean;
 }
 
 export type ClassGroup = "all" | "little-ones" | "juniors" | "seniors";
